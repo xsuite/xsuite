@@ -2,10 +2,10 @@
 requires = [
     'setuptools>=77',
     'setuptools-scm[toml]>=8',
-    "xtrack==0.119.3",
+    "xtrack==0.119.4",
     "xfields==0.28.2",
     "xcoll==0.13.1",
-    "xobjects==0.7.3",
+    "xobjects==0.8.0",
     "xdeps==0.11.2",
     "xpart==0.23.25",
     "numpy",
@@ -26,10 +26,10 @@ requires-python = ">=3.11,<3.15"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 dependencies = [
-    "xtrack==0.119.3",
+    "xtrack==0.119.4",
     "xfields==0.28.2",
     "xcoll==0.13.1",
-    "xobjects==0.7.3",
+    "xobjects==0.8.0",
     "xdeps==0.11.2",
     "xpart==0.23.25",
 ]
