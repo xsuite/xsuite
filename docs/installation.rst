@@ -207,8 +207,8 @@ this can be done as follows:
 .. code-block:: bash
 
     conda install mamba -n base -c conda-forge
-    pip install cupy-cuda11x
-    mamba install cudatoolkit=11.8.0
+    pip install cupy-cuda12x
+    mamba install -c conda-forge cuda-toolkit=12.9.0
 
 Installation of CuPy on ROCm
 ----------------------------
@@ -232,8 +232,22 @@ The following configurations have been tested and confirmed to work as expected 
      - 10.3.0a20261031 (nightly, experimental)
      - ``https://nightly.repo.amd.com/rocm/core/tarball/therock-dist-linux-gfx906-10.3.0a20261031.tar.gz``
 
-TheRock tarballs for other architectures are listed at https://rocm.devreleases.amd.com/tarball-multi-arch/.
-Each tarball targets a single GPU architecture, so it must match your GPU.
+Each tarball targets a single GPU architecture, so it must match your GPU. Which tarball to use
+depends on whether your GPU is officially supported by ROCm:
+
+- **Officially supported GPUs**: use the latest ROCm 10.x release for your architecture from AMD's
+  official (stable) channel, ``https://stable.repo.amd.com/rocm/core/tarball/``. The tarballs follow
+  the naming ``therock-dist-linux-<gfx arch>-<version>.tar.gz``. TheRock tarballs for all
+  architectures are also listed at https://rocm.devreleases.amd.com/tarball-multi-arch/.
+- **gfx906** (MI50/MI60, Radeon VII): this architecture is no longer part of the stable releases.
+  AMD still publishes it in the nightly builds, so download the tarball from
+  ``https://nightly.repo.amd.com/rocm/core/tarball/`` instead.
+
+.. tip::
+
+   If you prefer to use ROCm 7.x, follow the same steps but replace the ROCm 10 URLs with
+   the corresponding ROCm 7 ones, i.e. a ROCm 7 tarball for your architecture and the matching
+   AMD PyPI index for ``amd-cupy`` (e.g. ``https://pypi.amd.com/rocm-7.0.2/simple/``).
 
 .. note::
 
@@ -299,6 +313,13 @@ Then set up the environment (e.g. in your ``~/.bashrc``):
     export PATH="/opt/rocm/bin:/opt/rocm/extras/bin:/opt/rocm/lib/llvm/bin:$PATH"
     export LD_LIBRARY_PATH="/opt/rocm/extras/lib:/opt/rocm/lib:/opt/rocm/lib64:${LD_LIBRARY_PATH}"
 
+.. tip::
+
+   To make ROCm available to all users of the machine, put the ``export`` lines in
+   ``/etc/profile.d/rocm.sh`` instead of ``~/.bashrc``. The ``LD_LIBRARY_PATH`` line can be omitted
+   there, since the ``/etc/ld.so.conf.d/rocm.conf`` file created above already makes the ROCm
+   libraries visible system-wide. Users need to log in again for the change to take effect.
+
 .. warning::
 
    Only one ROCm installation should be visible on the system (e.g. under ``/opt``).
@@ -325,25 +346,17 @@ Check that CuPy uses the HIP backend:
    often install. However, a big part of the functionality will be unavailable and will result in errors.
    For architectures other than the tested ones above, make sure the ROCm tarball and the CuPy build match.
 
-Using the ROCm stack with PyOpenCL
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.. note::
 
-The TheRock tarball also ships the ROCm OpenCL runtime. To use it with the
-:doc:`pyopencl context<contexts>`, register it with the OpenCL ICD loader:
+   Unlike the ROCm system packages, the TheRock tarball does not register its OpenCL runtime
+   in ``/etc/OpenCL/vendors``. To use the same ROCm installation with the
+   :doc:`pyopencl context<contexts>`, register it once and then follow the
+   PyOpenCL installation section below:
 
-.. code-block:: bash
+   .. code-block:: bash
 
-    sudo apt install ocl-icd-libopencl1 clinfo
-    sudo mkdir -p /etc/OpenCL/vendors
-    find /opt/rocm -name 'libamdocl64.so*' | head -n1 | sudo tee /etc/OpenCL/vendors/amdocl64.icd
-    clinfo -l
-
-In a conda environment, also install ``ocl-icd-system`` so that the environment's OpenCL loader
-picks up the system ICDs:
-
-.. code-block:: bash
-
-    conda install -c conda-forge pyopencl ocl-icd-system
+       sudo mkdir -p /etc/OpenCL/vendors
+       find /opt/rocm -name 'libamdocl64.so*' | head -n1 | sudo tee /etc/OpenCL/vendors/amdocl64.icd
 
 Using a container
 ~~~~~~~~~~~~~~~~~
