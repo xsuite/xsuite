@@ -213,71 +213,38 @@ this can be done as follows:
 Installation of CuPy on ROCm
 ----------------------------
 
-In order to use the :doc:`cupy context<contexts>` on AMD GPUs the installation procedure for the cupy package changes.
+In order to use the :doc:`cupy context<contexts>` on AMD GPUs, a ROCm build of CuPy is needed.
+The recommended approach is to install ROCm from one of AMD's self-contained TheRock tarballs
+and to use AMD's prebuilt CuPy wheel (``amd-cupy``). This does not require compiling CuPy from source.
 
-The following configuration has been tested and confirmed to work as expected:
+The following configurations have been tested and confirmed to work as expected (Ubuntu 24.04):
 
-- ROCm 6.2.2
-- Python 3.11
-- CuPy 13.6.0 compiled from source on a HIP backend
-- Ubuntu 22.04
-- Radeon VII GPU (gfx906)
+.. list-table::
+   :header-rows: 1
+
+   * - GPU architecture
+     - ROCm version
+     - ROCm tarball
+   * - ``gfx908`` (MI100)
+     - 10.2.0 (stable)
+     - ``https://stable.repo.amd.com/rocm/core/tarball/therock-dist-linux-gfx908-10.2.0.tar.gz``
+   * - ``gfx906`` (MI50/MI60, Radeon VII)
+     - 10.3.0a20261031 (nightly, experimental)
+     - ``https://nightly.repo.amd.com/rocm/core/tarball/therock-dist-linux-gfx906-10.3.0a20261031.tar.gz``
+
+TheRock tarballs for other architectures are listed at https://rocm.devreleases.amd.com/tarball-multi-arch/.
+Each tarball targets a single GPU architecture, so it must match your GPU.
 
 .. note::
 
-   Compiling CuPy from source on ROCm can be non-trivial.  
-   Using configurations different from those listed above may lead to compatibility issues.
-
-Installing ROCm on Ubuntu
-~~~~~~~~~~~~~~~~~~~~~~~~~
-
-These installation instructions have been tested to work on Ubuntu, but they should work on other Debian-based distributions as well. The ROCm stack can be installed using:
-
-.. code-block:: bash
-
-    sudo apt install rocm-hip-sdk rocm-dev rocm-opencl-runtime rocm-smi-lib
-
-The command above will typically install the latest available version.  
-To install a specific (or older) version, add the AMD ROCm repo.
-
-For ROCm 6.2.2:
-
-- Add AMD driver key:
-
-  .. code-block:: bash
-
-      wget https://repo.radeon.com/rocm/rocm.gpg.key
-      sudo mv rocm.gpg.key /usr/share/keyrings/rocm.gpg
-
-- Add ROCm 6.2.2 repo:
-
-  .. code-block:: bash
-
-      echo 'deb [arch=amd64 signed-by=/usr/share/keyrings/rocm.gpg] https://repo.radeon.com/rocm/apt/6.2.2 jammy main' | \
-      sudo tee /etc/apt/sources.list.d/rocm.list
-      sudo apt update
-
-- Then install using the usual command.
-
-Driver Installation Paths
-~~~~~~~~~~~~~~~~~~~~~~~~~
-
-After installation, the ROCm stack should exist in one of the following paths:
-
-.. code-block:: text
-
-    /opt/rocm
-    /opt/rocm-v.v.v/   # v.v.v represents the version number
-
-.. warning::
-
-   Only one ROCm version should exist under ``/opt``.  
-   If multiple versions are present, a clean installation is recommended.
+   The TheRock tarball provides the ROCm user-space stack only. The ``amdgpu`` kernel driver
+   must be available on the host (it ships with recent Linux kernels), and your user must be a
+   member of the ``video`` and ``render`` groups to access ``/dev/kfd`` and ``/dev/dri``.
 
 Identifying the GPU
 ~~~~~~~~~~~~~~~~~~~
 
-Find the GPU architecture using:
+Find the GPU architecture using (with any existing ROCm installation, or with the one installed below):
 
 .. code-block:: bash
 
@@ -294,44 +261,117 @@ Example output:
 
 The architecture name will be of the form ``gfx...``.
 
-Installing CuPy from Source (HIP backend)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Installing ROCm from a TheRock tarball
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Once the correct ROCm paths and GPU architecture are confirmed, install CuPy inside your Python
-environment:
+Install the system libraries ROCm depends on (Ubuntu/Debian):
 
 .. code-block:: bash
 
-    export ROCM_HOME=/opt/rocm  # Generally safe, but verify on your system
-    export HIPCC="$ROCM_HOME/bin/hipcc"
-    export CXX="$HIPCC"
-    export PATH="$ROCM_HOME/bin:$PATH"
-    export LD_LIBRARY_PATH="$ROCM_HOME/lib:$ROCM_HOME/lib64:${LD_LIBRARY_PATH}"
+    sudo apt install libnuma1 libatomic1 libquadmath0
 
-    export HCC_AMDGPU_TARGET=gfx906  # Replace with your GPU architecture
-    export CUPY_INSTALL_USE_HIP=1
+Download the tarball for your architecture and extract it to ``/opt/rocm`` (here for ``gfx908``):
 
-    python -m pip install --no-cache-dir --force-reinstall "cupy==13.6.0"
+.. code-block:: bash
 
-.. tip::
+    GPU_ARCH=gfx908  # Replace with your GPU architecture
+    ROCM_TARBALL_URL=https://stable.repo.amd.com/rocm/core/tarball/therock-dist-linux-gfx908-10.2.0.tar.gz
 
-   Depending on the ROCm version, some paths above may differ. 
-   If installation fails, check that the environment variables reference correct paths for your ROCm installation.
+    sudo mkdir -p /opt/rocm
+    curl -fsSL -o /tmp/rocm.tar.gz "$ROCM_TARBALL_URL"
+    sudo tar -xzf /tmp/rocm.tar.gz -C /opt/rocm --no-same-owner
+    rm /tmp/rocm.tar.gz
+
+    # Check that the tarball really targets your GPU
+    ls /opt/rocm/lib/rocblas/library | grep -q "$GPU_ARCH" && echo "OK"
+
+    # Make the ROCm libraries visible to the dynamic linker
+    printf '/opt/rocm/lib\n/opt/rocm/lib64\n/opt/rocm/extras/lib\n' | sudo tee /etc/ld.so.conf.d/rocm.conf
+    sudo ldconfig
+
+Then set up the environment (e.g. in your ``~/.bashrc``):
+
+.. code-block:: bash
+
+    export ROCM_PATH=/opt/rocm
+    export ROCM_HOME=/opt/rocm
+    export HIP_PATH=/opt/rocm
+    export PATH="/opt/rocm/bin:/opt/rocm/extras/bin:/opt/rocm/lib/llvm/bin:$PATH"
+    export LD_LIBRARY_PATH="/opt/rocm/extras/lib:/opt/rocm/lib:/opt/rocm/lib64:${LD_LIBRARY_PATH}"
+
+.. warning::
+
+   Only one ROCm installation should be visible on the system (e.g. under ``/opt``).
+   If multiple versions are present, make sure the paths above point to the intended one.
 
 Installing AMD-CuPy
 ~~~~~~~~~~~~~~~~~~~
 
-If you have a GPU that is officially supported by ROCm 7+, it is recommended to install that version of ROCm 
-and use AMD's prebuilt CuPy wheel available from AMD's PyPI index:
+Inside your Python environment, install AMD's prebuilt CuPy wheel from AMD's PyPI index:
 
 .. code-block:: bash
 
-    pip install amd-cupy --extra-index-url https://pypi.amd.com/rocm-7.0.2/simple
+    pip install amd-cupy --extra-index-url https://pypi.amd.com/rocm-10.0.0/simple/
+
+Check that CuPy uses the HIP backend:
+
+.. code-block:: bash
+
+    python -c "import cupy; print(cupy.__version__, 'HIP:', cupy.cuda.runtime.is_hip)"
 
 .. warning::
 
-   If your GPU is not officially supported by ROCm 7+, the driver and cupy will often install. 
-   However, a big part of the functionality will be unavailable and will result in errors.
+   If your GPU is not officially supported by the installed ROCm version, the driver and CuPy will
+   often install. However, a big part of the functionality will be unavailable and will result in errors.
+   For architectures other than the tested ones above, make sure the ROCm tarball and the CuPy build match.
+
+Using the ROCm stack with PyOpenCL
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The TheRock tarball also ships the ROCm OpenCL runtime. To use it with the
+:doc:`pyopencl context<contexts>`, register it with the OpenCL ICD loader:
+
+.. code-block:: bash
+
+    sudo apt install ocl-icd-libopencl1 clinfo
+    sudo mkdir -p /etc/OpenCL/vendors
+    find /opt/rocm -name 'libamdocl64.so*' | head -n1 | sudo tee /etc/OpenCL/vendors/amdocl64.icd
+    clinfo -l
+
+In a conda environment, also install ``ocl-icd-system`` so that the environment's OpenCL loader
+picks up the system ICDs:
+
+.. code-block:: bash
+
+    conda install -c conda-forge pyopencl ocl-icd-system
+
+Using a container
+~~~~~~~~~~~~~~~~~
+
+A ready-made ROCm container recipe following the steps above is available in the
+`xsuite-containers <https://github.com/ekatralis/xsuite-containers>`_ repository (``Dockerfile.rocm``).
+It has premade recipes for ``gfx908`` and ``gfx906``; other architectures can be built by
+supplying a matching ROCm tarball and CuPy build:
+
+.. code-block:: bash
+
+    docker build -f Dockerfile.rocm \
+      --build-arg GPU_ARCH=gfx90a \
+      --build-arg ROCM_TARBALL_URL=https://.../therock-dist-linux-gfx90a-<ver>.tar.gz \
+      --build-arg CUPY_BUILD=amd-cupy==<ver> \
+      -t xsuite:rocm-gfx90a .
+
+To give the container access to the GPU, pass the AMD devices and groups:
+
+.. code-block:: bash
+
+    docker run --rm -it \
+      --device=/dev/kfd --device=/dev/dri \
+      --group-add video --group-add render \
+      --security-opt seccomp=unconfined \
+      xsuite:rocm-gfx90a bash
+
+With rootless podman, use ``--group-add keep-groups`` instead of the explicit groups.
 
 Installation of PyOpenCL
 ------------------------
