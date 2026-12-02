@@ -213,150 +213,87 @@ this can be done as follows:
 Installation of CuPy on ROCm
 ----------------------------
 
-In order to use the :doc:`cupy context<contexts>` on AMD GPUs, a ROCm build of CuPy is needed.
-The recommended approach is to install ROCm from one of AMD's self-contained TheRock tarballs
-and to use AMD's prebuilt CuPy wheel (``amd-cupy``). This does not require compiling CuPy from source.
-
-The following configurations have been tested and confirmed to work as expected (Ubuntu 24.04):
-
-.. list-table::
-   :header-rows: 1
-
-   * - GPU architecture
-     - ROCm version
-     - ROCm tarball
-   * - ``gfx908`` (MI100)
-     - 10.2.0 (stable)
-     - ``https://stable.repo.amd.com/rocm/core/tarball/therock-dist-linux-gfx908-10.2.0.tar.gz``
-   * - ``gfx906`` (MI50/MI60, Radeon VII)
-     - 10.3.0a20261031 (nightly, experimental)
-     - ``https://nightly.repo.amd.com/rocm/core/tarball/therock-dist-linux-gfx906-10.3.0a20261031.tar.gz``
-
-Each tarball targets a single GPU architecture, so it must match your GPU. Which tarball to use
-depends on whether your GPU is officially supported by ROCm:
-
-- **Officially supported GPUs**: use the latest ROCm 10.x release for your architecture from AMD's
-  official (stable) channel, ``https://stable.repo.amd.com/rocm/core/tarball/``. The tarballs follow
-  the naming ``therock-dist-linux-<gfx arch>-<version>.tar.gz``. TheRock tarballs for all
-  architectures are also listed at https://rocm.devreleases.amd.com/tarball-multi-arch/.
-- **gfx906** (MI50/MI60, Radeon VII): this architecture is no longer part of the stable releases.
-  AMD still publishes it in the nightly builds, so download the tarball from
-  ``https://nightly.repo.amd.com/rocm/core/tarball/`` instead.
-
-.. tip::
-
-   If you prefer to use ROCm 7.x, follow the same steps but replace the ROCm 10 URLs with
-   the corresponding ROCm 7 ones, i.e. a ROCm 7 tarball for your architecture and the matching
-   AMD PyPI index for ``amd-cupy`` (e.g. ``https://pypi.amd.com/rocm-7.0.2/simple/``).
+To use the :doc:`cupy context<contexts>` on AMD GPUs, install ROCm from AMD's self-contained
+TheRock tarball and AMD's prebuilt CuPy wheel (``amd-cupy``). 
 
 .. note::
 
-   The TheRock tarball provides the ROCm user-space stack only. The ``amdgpu`` kernel driver
-   must be available on the host (it ships with recent Linux kernels), and your user must be a
-   member of the ``video`` and ``render`` groups to access ``/dev/kfd`` and ``/dev/dri``.
+   The tarball provides the ROCm user-space stack only. The ``amdgpu`` kernel driver must be
+   available on the host (it ships with recent Linux kernels), and your user must be a member
+   of the ``video`` and ``render`` groups (log in again after adding them).
 
-Identifying the GPU
-~~~~~~~~~~~~~~~~~~~
+Installing ROCm
+~~~~~~~~~~~~~~~
 
-Find the GPU architecture using (with any existing ROCm installation, or with the one installed below):
-
-.. code-block:: bash
-
-    rocminfo | grep Name
-
-Example output:
-
-.. code-block:: text
-
-    Name:                    gfx906    <- This is the desired name
-    Marketing Name:          AMD Radeon VII
-    Vendor Name:             AMD
-        Name:                    amdgcn-amd-amdhsa--gfx906:sramecc+:xnack-
-
-The architecture name will be of the form ``gfx...``.
-
-Installing ROCm from a TheRock tarball
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Install the system libraries ROCm depends on (Ubuntu/Debian):
+Install the system libraries ROCm depends on:
 
 .. code-block:: bash
 
-    sudo apt install libnuma1 libatomic1 libquadmath0
+    # Ubuntu/Debian
+    sudo apt install curl libnuma1 libatomic1 libquadmath0
 
-Download the tarball for your architecture and extract it to ``/opt/rocm`` (here for ``gfx908``):
+    # AlmaLinux/RHEL 9 and 10
+    sudo dnf install numactl-libs libatomic libquadmath
+
+Download the multi-architecture tarball, which supports all GPUs officially supported by ROCm
+(about 10 GB), and extract it to ``/opt/rocm``:
 
 .. code-block:: bash
-
-    GPU_ARCH=gfx908  # Replace with your GPU architecture
-    ROCM_TARBALL_URL=https://stable.repo.amd.com/rocm/core/tarball/therock-dist-linux-gfx908-10.2.0.tar.gz
 
     sudo mkdir -p /opt/rocm
-    curl -fsSL -o /tmp/rocm.tar.gz "$ROCM_TARBALL_URL"
+    curl -fL -o /tmp/rocm.tar.gz \
+      https://stable.repo.amd.com/rocm/core/tarball/therock-dist-linux-multiarch-10.2.0.tar.gz
     sudo tar -xzf /tmp/rocm.tar.gz -C /opt/rocm --no-same-owner
     rm /tmp/rocm.tar.gz
 
-    # Check that the tarball really targets your GPU
-    ls /opt/rocm/lib/rocblas/library | grep -q "$GPU_ARCH" && echo "OK" || echo "No $GPU_ARCH kernels in this tarball!"
-
-    # Make the ROCm libraries visible to the dynamic linker
     printf '/opt/rocm/lib\n/opt/rocm/lib64\n/opt/rocm/extras/lib\n' | sudo tee /etc/ld.so.conf.d/rocm.conf
     sudo ldconfig
 
-Then set up the environment (e.g. in your ``~/.bashrc``):
+.. tip::
+
+   If you know your GPU's architecture (shown as ``gfx...`` by ``rocminfo | grep gfx``, or in
+   AMD's GPU specification tables), you can instead download the much smaller (about 2 GB)
+   single-architecture tarball from the same
+   `directory <https://stable.repo.amd.com/rocm/core/tarball/>`_, e.g.
+   ``therock-dist-linux-gfx908-10.2.0.tar.gz``. Some architectures are grouped into one
+   tarball, e.g. ``gfx110X-all`` for ``gfx1100``\ –\ ``gfx1103``.
+
+Then add to your ``~/.bashrc`` (or ``/etc/profile.d/rocm.sh`` for all users):
 
 .. code-block:: bash
 
-    export ROCM_PATH=/opt/rocm
-    export ROCM_HOME=/opt/rocm
-    export HIP_PATH=/opt/rocm
+    export ROCM_PATH=/opt/rocm ROCM_HOME=/opt/rocm HIP_PATH=/opt/rocm
     export PATH="/opt/rocm/bin:/opt/rocm/extras/bin:/opt/rocm/lib/llvm/bin:$PATH"
-    export LD_LIBRARY_PATH="/opt/rocm/extras/lib:/opt/rocm/lib:/opt/rocm/lib64${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
 
-.. tip::
+.. note::
 
-   To make ROCm available to all users of the machine, put the ``export`` lines in
-   ``/etc/profile.d/rocm.sh`` instead of ``~/.bashrc``. The ``LD_LIBRARY_PATH`` line can be omitted
-   there, since the ``/etc/ld.so.conf.d/rocm.conf`` file created above already makes the ROCm
-   libraries visible system-wide. Users need to log in again for the change to take effect.
-
-.. warning::
-
-   Only one ROCm installation should be visible on the system (e.g. under ``/opt``).
-   If multiple versions are present, make sure the paths above point to the intended one.
+   GPUs no longer supported by ROCm, such as ``gfx906`` (MI50/MI60, Radeon VII), are still
+   published in AMD's `nightly builds <https://nightly.repo.amd.com/rocm/core/tarball/>`_.
+   These are untested and compatibility is not guaranteed.
 
 Installing AMD-CuPy
 ~~~~~~~~~~~~~~~~~~~
 
-Inside your Python environment, install AMD's prebuilt CuPy wheel from AMD's PyPI index:
+Wheels are available for Python 3.10–3.13. Install ``amd-cupy`` from AMD's index only, then its
+dependencies from PyPI:
 
 .. code-block:: bash
 
     pip install amd-cupy --extra-index-url https://pypi.amd.com/rocm-10.0.0/simple/
 
-Check that CuPy uses the HIP backend:
+Check that CuPy sees the GPU:
 
 .. code-block:: bash
 
-    python -c "import cupy; print(cupy.__version__, 'HIP:', cupy.cuda.runtime.is_hip)"
+    python -c "import cupy; print(cupy.__version__, cupy.cuda.runtime.is_hip, cupy.cuda.runtime.getDeviceCount())"
 
-.. warning::
+To also use the :doc:`pyopencl context<contexts>`, register the ROCm OpenCL runtime and then follow
+the PyOpenCL section below:
 
-   If your GPU is not officially supported by the installed ROCm version, ROCm and CuPy will
-   often install. However, a big part of the functionality will be unavailable and will result in errors.
-   For architectures other than the tested ones above, make sure the ROCm tarball and the CuPy build match.
+.. code-block:: bash
 
-.. note::
-
-   Unlike the ROCm system packages, the TheRock tarball does not register its OpenCL runtime
-   in ``/etc/OpenCL/vendors``. To use the same ROCm installation with the
-   :doc:`pyopencl context<contexts>`, register it once and then follow the
-   PyOpenCL installation section below:
-
-   .. code-block:: bash
-
-       sudo mkdir -p /etc/OpenCL/vendors
-       find /opt/rocm -name 'libamdocl64.so*' | head -n1 | sudo tee /etc/OpenCL/vendors/amdocl64.icd
+    sudo mkdir -p /etc/OpenCL/vendors
+    echo /opt/rocm/lib/opencl/libamdocl64.so | sudo tee /etc/OpenCL/vendors/amdocl64.icd
 
 Using a container
 ~~~~~~~~~~~~~~~~~
