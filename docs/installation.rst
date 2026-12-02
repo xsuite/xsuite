@@ -361,7 +361,7 @@ Check that CuPy uses the HIP backend:
 Using a container
 ~~~~~~~~~~~~~~~~~
 
-A ready-made ROCm container recipe following the steps above is available in the
+A ready-made ROCm container recipe following the steps above is available in the community maintained
 `xsuite-containers <https://github.com/ekatralis/xsuite-containers>`_ repository (``Dockerfile.rocm``).
 It has premade recipes for ``gfx908`` and ``gfx906``; other architectures can be built by
 supplying a matching ROCm tarball and CuPy build:
