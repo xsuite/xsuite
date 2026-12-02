@@ -297,7 +297,7 @@ Download the tarball for your architecture and extract it to ``/opt/rocm`` (here
     rm /tmp/rocm.tar.gz
 
     # Check that the tarball really targets your GPU
-    ls /opt/rocm/lib/rocblas/library | grep -q "$GPU_ARCH" && echo "OK"
+    ls /opt/rocm/lib/rocblas/library | grep -q "$GPU_ARCH" && echo "OK" || echo "No $GPU_ARCH kernels in this tarball!"
 
     # Make the ROCm libraries visible to the dynamic linker
     printf '/opt/rocm/lib\n/opt/rocm/lib64\n/opt/rocm/extras/lib\n' | sudo tee /etc/ld.so.conf.d/rocm.conf
@@ -311,7 +311,7 @@ Then set up the environment (e.g. in your ``~/.bashrc``):
     export ROCM_HOME=/opt/rocm
     export HIP_PATH=/opt/rocm
     export PATH="/opt/rocm/bin:/opt/rocm/extras/bin:/opt/rocm/lib/llvm/bin:$PATH"
-    export LD_LIBRARY_PATH="/opt/rocm/extras/lib:/opt/rocm/lib:/opt/rocm/lib64:${LD_LIBRARY_PATH}"
+    export LD_LIBRARY_PATH="/opt/rocm/extras/lib:/opt/rocm/lib:/opt/rocm/lib64${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
 
 .. tip::
 
@@ -342,7 +342,7 @@ Check that CuPy uses the HIP backend:
 
 .. warning::
 
-   If your GPU is not officially supported by the installed ROCm version, the driver and CuPy will
+   If your GPU is not officially supported by the installed ROCm version, ROCm and CuPy will
    often install. However, a big part of the functionality will be unavailable and will result in errors.
    For architectures other than the tested ones above, make sure the ROCm tarball and the CuPy build match.
 
@@ -380,7 +380,7 @@ To give the container access to the GPU, pass the AMD devices and groups:
 
     docker run --rm -it \
       --device=/dev/kfd --device=/dev/dri \
-      --group-add video --group-add render \
+      --group-add $(getent group video | cut -d: -f3) --group-add $(getent group render | cut -d: -f3) \
       --security-opt seccomp=unconfined \
       xsuite:rocm-gfx90a bash
 
@@ -459,7 +459,7 @@ Alternatively (if the command above does not work) we can edit the ``setup.py`` 
         CLFFT_DIR = os.path.expanduser('~/miniforge3/pkgs/clfft-2.12.2-h83d4a3d_1/')
         CLFFT_LIB_DIRS = [r'/usr/local/lib64']
         CLFFT_INCL_DIRS = [os.path.join(CLFFT_DIR, 'include'), ] # remove the 'src' part
-        CL_INCL_DIRS = ['/opt/rocm-4.0.0/opencl/include']
+        CL_INCL_DIRS = ['/opt/rocm/include']
 
 And install gpyfft locally.
 
