@@ -21,7 +21,7 @@ From CERN:
  - Hannes Bartosik
  - Giacomo Broggi
  - Xavier Buffat
- - Simon Buijsman
+ - Simon Buijsman (also EPFL)
  - Riccardo De Maria
  - Laurent Deniau
  - Colas Droin
@@ -29,7 +29,7 @@ From CERN:
  - Lorenzo Giacomel
  - Joshua Gray
  - Giovanni Iadarola
- - Peter Kicsiny
+ - Peter Kicsiny (also EPFL)
  - Andrea Latina
  - Bjorn Lindstrom
  - Szymon Lopaciuk
@@ -45,7 +45,7 @@ From CERN:
  - Silke Van Der Schueren
  - Frederik Van Der Veken
  - Eskil Vik
- - Elias Waagaard
+ - Elias Waagaard (also EPFL)
 
 From other institutes:
  - Joshua Appleby (Oxford University) - SyncTime improvements
