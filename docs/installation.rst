@@ -207,131 +207,121 @@ this can be done as follows:
 .. code-block:: bash
 
     conda install mamba -n base -c conda-forge
-    pip install cupy-cuda11x
-    mamba install cudatoolkit=11.8.0
+    pip install cupy-cuda12x
+    mamba install -c conda-forge cuda-toolkit=12.9.0
 
 Installation of CuPy on ROCm
 ----------------------------
 
-In order to use the :doc:`cupy context<contexts>` on AMD GPUs the installation procedure for the cupy package changes.
-
-The following configuration has been tested and confirmed to work as expected:
-
-- ROCm 6.2.2
-- Python 3.11
-- CuPy 13.6.0 compiled from source on a HIP backend
-- Ubuntu 22.04
-- Radeon VII GPU (gfx906)
+To use the :doc:`cupy context<contexts>` on AMD GPUs, install ROCm from AMD's self-contained
+TheRock tarball and AMD's prebuilt CuPy wheel (``amd-cupy``). 
 
 .. note::
 
-   Compiling CuPy from source on ROCm can be non-trivial.  
-   Using configurations different from those listed above may lead to compatibility issues.
+   The tarball provides the ROCm user-space stack only. The ``amdgpu`` kernel driver must be
+   available on the host (it ships with recent Linux kernels), and your user must be a member
+   of the ``video`` and ``render`` groups (log in again after adding them).
 
-Installing ROCm on Ubuntu
-~~~~~~~~~~~~~~~~~~~~~~~~~
+Installing ROCm
+~~~~~~~~~~~~~~~
 
-These installation instructions have been tested to work on Ubuntu, but they should work on other Debian-based distributions as well. The ROCm stack can be installed using:
-
-.. code-block:: bash
-
-    sudo apt install rocm-hip-sdk rocm-dev rocm-opencl-runtime rocm-smi-lib
-
-The command above will typically install the latest available version.  
-To install a specific (or older) version, add the AMD ROCm repo.
-
-For ROCm 6.2.2:
-
-- Add AMD driver key:
-
-  .. code-block:: bash
-
-      wget https://repo.radeon.com/rocm/rocm.gpg.key
-      sudo mv rocm.gpg.key /usr/share/keyrings/rocm.gpg
-
-- Add ROCm 6.2.2 repo:
-
-  .. code-block:: bash
-
-      echo 'deb [arch=amd64 signed-by=/usr/share/keyrings/rocm.gpg] https://repo.radeon.com/rocm/apt/6.2.2 jammy main' | \
-      sudo tee /etc/apt/sources.list.d/rocm.list
-      sudo apt update
-
-- Then install using the usual command.
-
-Driver Installation Paths
-~~~~~~~~~~~~~~~~~~~~~~~~~
-
-After installation, the ROCm stack should exist in one of the following paths:
-
-.. code-block:: text
-
-    /opt/rocm
-    /opt/rocm-v.v.v/   # v.v.v represents the version number
-
-.. warning::
-
-   Only one ROCm version should exist under ``/opt``.  
-   If multiple versions are present, a clean installation is recommended.
-
-Identifying the GPU
-~~~~~~~~~~~~~~~~~~~
-
-Find the GPU architecture using:
+Install the system libraries ROCm depends on:
 
 .. code-block:: bash
 
-    rocminfo | grep Name
+    # Ubuntu/Debian
+    sudo apt install curl libnuma1 libatomic1 libquadmath0
 
-Example output:
+    # AlmaLinux/RHEL 9 and 10
+    sudo dnf install numactl-libs libatomic libquadmath
 
-.. code-block:: text
-
-    Name:                    gfx906    <- This is the desired name
-    Marketing Name:          AMD Radeon VII
-    Vendor Name:             AMD
-        Name:                    amdgcn-amd-amdhsa--gfx906:sramecc+:xnack-
-
-The architecture name will be of the form ``gfx...``.
-
-Installing CuPy from Source (HIP backend)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Once the correct ROCm paths and GPU architecture are confirmed, install CuPy inside your Python
-environment:
+Download the multi-architecture tarball, which supports all GPUs officially supported by ROCm
+(about 10 GB), and extract it to ``/opt/rocm``:
 
 .. code-block:: bash
 
-    export ROCM_HOME=/opt/rocm  # Generally safe, but verify on your system
-    export HIPCC="$ROCM_HOME/bin/hipcc"
-    export CXX="$HIPCC"
-    export PATH="$ROCM_HOME/bin:$PATH"
-    export LD_LIBRARY_PATH="$ROCM_HOME/lib:$ROCM_HOME/lib64:${LD_LIBRARY_PATH}"
+    sudo mkdir -p /opt/rocm
+    curl -fL -o /tmp/rocm.tar.gz \
+      https://stable.repo.amd.com/rocm/core/tarball/therock-dist-linux-multiarch-10.2.0.tar.gz
+    sudo tar -xzf /tmp/rocm.tar.gz -C /opt/rocm --no-same-owner
+    rm /tmp/rocm.tar.gz
 
-    export HCC_AMDGPU_TARGET=gfx906  # Replace with your GPU architecture
-    export CUPY_INSTALL_USE_HIP=1
-
-    python -m pip install --no-cache-dir --force-reinstall "cupy==13.6.0"
+    printf '/opt/rocm/lib\n/opt/rocm/lib64\n/opt/rocm/extras/lib\n' | sudo tee /etc/ld.so.conf.d/rocm.conf
+    sudo ldconfig
 
 .. tip::
 
-   Depending on the ROCm version, some paths above may differ. 
-   If installation fails, check that the environment variables reference correct paths for your ROCm installation.
+   If you know your GPU's architecture (shown as ``gfx...`` by ``rocminfo | grep gfx``, or in
+   AMD's GPU specification tables), you can instead download the much smaller (about 2 GB)
+   single-architecture tarball from the same
+   `directory <https://stable.repo.amd.com/rocm/core/tarball/>`_, e.g.
+   ``therock-dist-linux-gfx908-10.2.0.tar.gz``. Some architectures are grouped into one
+   tarball, e.g. ``gfx110X-all`` for ``gfx1100``\ –\ ``gfx1103``.
+
+Then add to your ``~/.bashrc`` (or ``/etc/profile.d/rocm.sh`` for all users):
+
+.. code-block:: bash
+
+    export ROCM_PATH=/opt/rocm ROCM_HOME=/opt/rocm HIP_PATH=/opt/rocm
+    export PATH="/opt/rocm/bin:/opt/rocm/extras/bin:/opt/rocm/lib/llvm/bin:$PATH"
+
+.. note::
+
+   GPUs no longer supported by ROCm, such as ``gfx906`` (MI50/MI60, Radeon VII), are still
+   published in AMD's `nightly builds <https://nightly.repo.amd.com/rocm/core/tarball/>`_.
+   These are untested and compatibility is not guaranteed.
 
 Installing AMD-CuPy
 ~~~~~~~~~~~~~~~~~~~
 
-If you have a GPU that is officially supported by ROCm 7+, it is recommended to install that version of ROCm 
-and use AMD's prebuilt CuPy wheel available from AMD's PyPI index:
+Wheels are available for Python 3.10–3.13. Install ``amd-cupy`` from AMD's index only, then its
+dependencies from PyPI:
 
 .. code-block:: bash
 
-    pip install amd-cupy --extra-index-url https://pypi.amd.com/rocm-7.0.2/simple
+    pip install amd-cupy --extra-index-url https://pypi.amd.com/rocm-10.0.0/simple/
 
-.. warning::
+Check that CuPy sees the GPU:
 
-   If your GPU is not officially supported by ROCm 7+, the driver and cupy will often install. 
-   However, a big part of the functionality will be unavailable and will result in errors.
+.. code-block:: bash
+
+    python -c "import cupy; print(cupy.__version__, cupy.cuda.runtime.is_hip, cupy.cuda.runtime.getDeviceCount())"
+
+To also use the :doc:`pyopencl context<contexts>`, register the ROCm OpenCL runtime and then follow
+the PyOpenCL section below:
+
+.. code-block:: bash
+
+    sudo mkdir -p /etc/OpenCL/vendors
+    echo /opt/rocm/lib/opencl/libamdocl64.so | sudo tee /etc/OpenCL/vendors/amdocl64.icd
+
+Using a container
+~~~~~~~~~~~~~~~~~
+
+A ready-made ROCm container recipe following the steps above is available in the community maintained
+`xsuite-containers <https://github.com/ekatralis/xsuite-containers>`_ repository (``Dockerfile.rocm``).
+It has premade recipes for ``gfx908`` and ``gfx906``; other architectures can be built by
+supplying a matching ROCm tarball and CuPy build:
+
+.. code-block:: bash
+
+    docker build -f Dockerfile.rocm \
+      --build-arg GPU_ARCH=gfx90a \
+      --build-arg ROCM_TARBALL_URL=https://.../therock-dist-linux-gfx90a-<ver>.tar.gz \
+      --build-arg CUPY_BUILD=amd-cupy==<ver> \
+      -t xsuite:rocm-gfx90a .
+
+To give the container access to the GPU, pass the AMD devices and groups:
+
+.. code-block:: bash
+
+    docker run --rm -it \
+      --device=/dev/kfd --device=/dev/dri \
+      --group-add $(getent group video | cut -d: -f3) --group-add $(getent group render | cut -d: -f3) \
+      --security-opt seccomp=unconfined \
+      xsuite:rocm-gfx90a bash
+
+With rootless podman, use ``--group-add keep-groups`` instead of the explicit groups.
 
 Installation of PyOpenCL
 ------------------------
@@ -406,7 +396,7 @@ Alternatively (if the command above does not work) we can edit the ``setup.py`` 
         CLFFT_DIR = os.path.expanduser('~/miniforge3/pkgs/clfft-2.12.2-h83d4a3d_1/')
         CLFFT_LIB_DIRS = [r'/usr/local/lib64']
         CLFFT_INCL_DIRS = [os.path.join(CLFFT_DIR, 'include'), ] # remove the 'src' part
-        CL_INCL_DIRS = ['/opt/rocm-4.0.0/opencl/include']
+        CL_INCL_DIRS = ['/opt/rocm/include']
 
 And install gpyfft locally.
 
