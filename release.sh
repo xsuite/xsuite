@@ -7,7 +7,7 @@
 set -e
 
 get_latest_version () {
-  pip index versions "$1" \
+  pip index versions --no-cache-dir "$1" \
   | grep 'LATEST' \
   | sed -E -e 's/[ ]*LATEST:[ ]*([0-9.]+)/\1/g'
 }
