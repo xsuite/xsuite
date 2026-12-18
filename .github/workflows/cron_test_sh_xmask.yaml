@@ -3,8 +3,12 @@ name: Daily test (self-hosted, xmask)
 
 # Controls when the action will run.
 on:
-  schedule:
-    - cron: '00 13 * * *'  # run at 13:00 UTC daily
+  # Cron has been replaced by the self-hosted OKD cron trigger xsuite-gh-cron-trigger
+  # due to known degradation in GitHub Actions infrastructure:
+  # https://github.com/orgs/community/discussions/156282#discussioncomment-17177966
+  # Delete this workaround and restore the schedule once GitHub fixes the problem.
+  # schedule:
+  #   - cron: '00 19 * * *'  # run at 19:00 UTC daily
   workflow_dispatch:
 
 # This workflow calls the test_sh.yaml workflow passing the default
