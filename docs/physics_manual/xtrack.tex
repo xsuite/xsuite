@@ -6467,12 +6467,15 @@ normalization of the eigenvectors. Let $a_k+\ii b_k$ be an eigenvector
 for mode $k$. We choose the member of each conjugate pair and its scale
 so that $a_k^T S b_k=1$ in canonical coordinates, with $S$ given by
 Eq.~\eqref{eq:symplectic_matrix}. This assumes a nonzero symplectic
-product for each pair. We then form
-\begin{align}
-W_{\rm d}&=(a_1,b_1,a_2,b_2,a_3,b_3),\\
-B&=W_{\rm d}\diag(C_2,C_2,C_2),\qquad
+product for each pair. We write $B$ as
+\begin{equation}
+B=W_{\rm d}\diag(C_2,C_2,C_2),
+\end{equation}
+where
+\begin{equation}
+W_{\rm d}=(a_1,b_1,a_2,b_2,a_3,b_3),\qquad
 C_2=\frac{1}{\sqrt{2}}\begin{pmatrix}1&1\\ \ii&-\ii\end{pmatrix}.
-\end{align}
+\end{equation}
 The subscript $\rm d$ indicates that the eigenvectors are those of the
 damped map. In general $W_{\rm d}$ is not symplectic.
 
