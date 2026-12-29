@@ -6303,13 +6303,13 @@ At a downstream location $s$ the change in coordinates is
 \begin{equation}
 \Delta z(s)=R(s)R(u)^{-1}g(u)\eta.
 \end{equation}
-It is convenient to transport the kick direction back to the start of
-the ring and to write $v(u)=R(u)^{-1}g(u)$. Its contribution to the
-covariance at $s$ is then
+Using $\mean{\eta^2}=q(u)\,\dee u$, we obtain the contribution of this
+kick to the covariance at $s$,
 \begin{equation}
 \mean{\Delta z(s)\Delta z(s)^T}
-=R(s)v(u)v(u)^T R(s)^T q(u)\,\dee u .
+=R(s)R(u)^{-1}g(u)g(u)^T R(u)^{-T}R(s)^T q(u)\,\dee u .
 \end{equation}
+Here $R(u)^{-T}=(R(u)^{-1})^T$.
 
 \subsubsection{Equilibrium at the start of the ring}
 
@@ -6317,13 +6317,17 @@ Let $\Sigma_n^0$ be the covariance at the start of turn $n$, as defined in
 Eq.~\eqref{eq:covariance_definition}. In the absence of fluctuations
 the covariance at $s$ would be $R(s)\Sigma_n^0 R(s)^T$. Since the kicks
 are independent of each other and of the incoming coordinates, we can
-add their contributions to obtain
-\begin{align}
-F(s)&=\int_0^s v(u)v(u)^T q(u)\,\dee u ,
-\label{eq:rad_backdiff}\\
-\Sigma_n(s)&=R(s)\left[\Sigma_n^0+F(s)\right]R(s)^T .
+add their contributions. We denote by $F(s)$ the accumulated diffusion
+from $0$ to $s$, with each kick transported back to the start of the ring,
+\begin{equation}
+F(s)=\int_0^s R(u)^{-1}g(u)g(u)^T R(u)^{-T}q(u)\,\dee u .
+\label{eq:rad_backdiff}
+\end{equation}
+The covariance at $s$ is then
+\begin{equation}
+\Sigma_n(s)=R(s)\left[\Sigma_n^0+F(s)\right]R(s)^T .
 \label{eq:rad_local}
-\end{align}
+\end{equation}
 At the end of the turn we have $R(C_0)=M$. Writing
 $\Delta\Sigma^0=F(C_0)$ gives
 \begin{equation}
