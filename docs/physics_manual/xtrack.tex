@@ -6390,12 +6390,38 @@ accumulated excitation gives
 \Delta\mathcal S=B^{-1}\Delta\Sigma^0 B^{-T}.
 \end{equation}
 
-Multiplying Eq.~\eqref{eq:rad_recurrence} at equilibrium on the left by
-$B^{-1}$ and on the right by $B^{-T}$ gives
+At equilibrium, Eq.~\eqref{eq:rad_recurrence} reads
+\[
+\Sigma_\infty^0=M(\Sigma_\infty^0+\Delta\Sigma^0)M^T .
+\]
+Taking the transpose of $M=B\Lambda B^{-1}$ reverses the order of the
+factors. Since $\Lambda$ is diagonal, $\Lambda^T=\Lambda$, so that
+\[
+M^T=(B^{-1})^T\Lambda^T B^T=B^{-T}\Lambda B^T .
+\]
+Substituting both expressions into the equilibrium equation gives
+\begin{align*}
+\Sigma_\infty^0
+ &=B\Lambda B^{-1}(\Sigma_\infty^0+\Delta\Sigma^0)B^{-T}\Lambda B^T\\
+ &=B\Lambda
+   \underbrace{\left(B^{-1}\Sigma_\infty^0 B^{-T}
+                  +B^{-1}\Delta\Sigma^0 B^{-T}\right)}
+              _{\displaystyle\mathcal S+\Delta\mathcal S}
+   \Lambda B^T .
+\end{align*}
+We now multiply on the left by $B^{-1}$ and on the right by $B^{-T}$,
+\[
+\underbrace{B^{-1}\Sigma_\infty^0 B^{-T}}_{\displaystyle\mathcal S}
+=\underbrace{B^{-1}B}_{I}
+ \Lambda(\mathcal S+\Delta\mathcal S)\Lambda
+ \underbrace{B^T B^{-T}}_{I}.
+\]
+This gives the equilibrium equation in the eigenvector basis,
 \begin{equation}
 \mathcal S=\Lambda(\mathcal S+\Delta\mathcal S)\Lambda .
 \end{equation}
-As $\Lambda$ is diagonal, each matrix element satisfies a scalar equation,
+Since $\Lambda$ is diagonal, each matrix element satisfies an independent
+scalar equation,
 \begin{align}
 \mathcal S_{ij}
  &=\lambda_i\lambda_j(\mathcal S_{ij}+\Delta\mathcal S_{ij}),\\
