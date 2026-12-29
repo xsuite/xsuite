@@ -5949,7 +5949,7 @@ From this we obtain:
 
 We collect here some relevant properties of synchrotron radiation~\cite{hofmann_2004}:
 
-We assume $B = |B_\perp|$.
+Here $B=|B_\perp|$ and $Q$ is the magnitude of the particle charge.
 
 Classical particle radius:
 \begin{equation}
@@ -5979,11 +5979,12 @@ E_{\gamma \mathrm{c}}=\hbar \omega_{\mathrm{c}}
 =\frac{3 Q \hbar\beta^2 \gamma^2 B }{2 m_0}
 \end{equation}
 
-Number of photons per unit time:
+Mean number of photons emitted per unit time:
 \begin{equation}
 \dot{n}_{\mathrm{s}}=\frac{15 \sqrt{3}}{8}\frac{P_{\mathrm{s}}}{E_{\gamma \mathrm{c}}}
 =\frac{60 \sqrt{3}}{72}
 \frac{ r_0 c Q B}{\hbar}
+\label{eq:sr_photon_rate}
 \end{equation}
 
 Average photon energy:
@@ -5991,6 +5992,7 @@ Average photon energy:
 \left\langle E_\gamma\right\rangle=\frac{8 \sqrt{3}}{45} E_{\gamma \mathrm{c}}
 =\frac{8 \sqrt{3}}{15}
 \frac{ Q \hbar\beta^2 \gamma^2 B }{2 m_0}
+\label{eq:sr_photon_mean}
 \end{equation}
 
 Second moment of the photon energy:
@@ -5998,20 +6000,19 @@ Second moment of the photon energy:
 \left\langle E_\gamma^2\right\rangle=\frac{11}{27} E_{\gamma \mathrm{c}}^2
 =
 \frac{11}{12}\frac{ Q^2\hbar^2\beta^4\gamma^4 B^2 }{ m_0^2}
+\label{eq:sr_photon_second_moment}
 \end{equation}
 
+For an ultrarelativistic particle a single photon gives a kick
+$\Delta\delta\simeq-E_\gamma/E_0$. Multiplying the mean square kick
+by the emission rate from Eq.~\eqref{eq:sr_photon_rate} gives
 \begin{equation}
-\left\langle \dot{n}_{\mathrm{s}} \Delta \delta ^2\right\rangle
-=
-\frac{\left\langle \dot{n}_{\mathrm{s}} {E_\gamma^2}
- \right\rangle} {E_0^2}
-=
-\frac{11}{12}
-\frac{1}{m_0^2 c^4 \gamma_0^2 }
-\frac{ Q^2\hbar^2\beta^4\gamma^4 B^2 }{ m_0^2}
-\frac{60 \sqrt{3}}{72}
-\frac{ c Q B}{\hbar}
-\frac{Q^2}{4 \pi \epsilon_0 m_0 c^2}
+\dot{n}_{\mathrm{s}}\mean{(\Delta\delta)^2}
+\simeq \frac{\dot{n}_{\mathrm{s}}\mean{E_\gamma^2}}{E_0^2}
+=\frac{15\sqrt{3}}{8}\frac{11}{27}
+  \frac{P_{\mathrm{s}} E_{\gamma\mathrm{c}}}{E_0^2}
+=\frac{55\sqrt{3}}{72}\frac{P_{\mathrm{s}} E_{\gamma\mathrm{c}}}{E_0^2}.
+\label{eq:sr_kick_rate}
 \end{equation}
 
 The algorithm to generate photon energies with the appropriate distribution is described in~\cite{helmut_synrad_90}.
@@ -6097,44 +6098,48 @@ orbit, the fluctuating part of the momentum kick is
 \eta=-\frac{U-\mean{U}}{E_0}.
 \end{equation}
 
-Let $\dot N$ be the mean number of photons emitted per unit time.
+The mean number of photons emitted in $\dee t$ is
+$\dot{n}_{\mathrm{s}}\,\dee t$ (Eq.~\eqref{eq:sr_photon_rate}).
 For Poisson emission the probability of emitting two or more photons
 is of order $(\dee t)^2$. To first order in $\dee t$ we therefore have
 only two possibilities,
 \begin{equation}
 U=\begin{cases}
-0 & \text{with probability } 1-\dot N\,\dee t \quad\text{(no photon)},\\
-E_\gamma & \text{with probability } \dot N\,\dee t \quad\text{(one photon)}.
+0 & \text{with probability } 1-\dot{n}_{\mathrm{s}}\,\dee t \quad\text{(no photon)},\\
+E_\gamma & \text{with probability } \dot{n}_{\mathrm{s}}\,\dee t \quad\text{(one photon)}.
 \end{cases}
 \end{equation}
 In the second case the photon energy is distributed according to the
 synchrotron radiation spectrum. Averaging over both possibilities and
 over the photon energy gives, to first order in $\dee t$,
 \begin{align}
-\mean{U}   &= \dot N\,\dee t\,\mean{E_\gamma},\\
-\mean{U^2} &= \dot N\,\dee t\,\mean{E_\gamma^2}.
+\mean{U}   &= \dot{n}_{\mathrm{s}}\mean{E_\gamma}\,\dee t
+             = P_{\mathrm{s}}\,\dee t,\\
+\mean{U^2} &= \dot{n}_{\mathrm{s}}\mean{E_\gamma^2}\,\dee t.
 \end{align}
+Here we used $\dot{n}_{\mathrm{s}}\mean{E_\gamma}=P_{\mathrm{s}}$ from
+Eqs.~\eqref{eq:sr_photon_rate} and~\eqref{eq:sr_photon_mean}.
 The square of the mean loss $\mean{U}^2$ is of order $(\dee t)^2$,
 whereas the mean square loss $\mean{U^2}$ is of first order in $\dee t$.
 Keeping only the first-order term gives
 \begin{equation}
 \mean{\eta^2}
  =\frac{\mean{U^2}-\mean{U}^2}{E_0^2}
- =\frac{\dot N\mean{E_\gamma^2}}{E_0^2}\,\dee t .
+ =\frac{\dot{n}_{\mathrm{s}}\mean{E_\gamma^2}}{E_0^2}\,\dee t .
 \label{eq:equilemi2}
 \end{equation}
 Even if every photon had the same energy, the kick would still fluctuate
 because the number of photons emitted fluctuates.
 
-We define the excitation per unit length along the reference trajectory by
+Using Eq.~\eqref{eq:sr_kick_rate} we obtain the excitation per unit
+length $q(s)$ along the reference trajectory,
 \begin{equation}
 q(s)\,\dee s = \mean{\eta^2}
- = \frac{55\sqrt{3}}{72}\frac{P_{\rm s} E_{\gamma\mathrm{c}}}{E_0^2}\dee t ,
+ = \frac{55\sqrt{3}}{72}\frac{P_{\mathrm{s}} E_{\gamma\mathrm{c}}}{E_0^2}\,\dee t .
 \label{eq:rad_q}
 \end{equation}
-where we used $\dot N=P_{\rm s}/\mean{E_\gamma}$ and the photon energy
-moments given at the beginning of this chapter. The power and critical
-energy depend on the local particle energy, while $E_0$ is the reference
+The power and critical energy depend on the local particle energy,
+while $E_0$ is the reference
 energy. For a path length $\dee\ell$ along the closed orbit,
 $\dee t\simeq\dee\ell/c$.
 
@@ -6246,7 +6251,7 @@ Eq.~\eqref{eq:equilemi2}, we can also write
 \varepsilon_x=
 \frac{1}{4\alpha_x c}\int_0^C
  \left(\mathcal K_x^2+\mathcal K_{p_x}^2\right)
- \frac{\dot N\mean{E_\gamma^2}}{E_0^2}\,\dee s .
+ \frac{\dot{n}_{\mathrm{s}}\mean{E_\gamma^2}}{E_0^2}\,\dee s .
 \end{equation}
 The same calculation gives $\varepsilon_y$ and $\varepsilon_\zeta$.
 For uniformly distributed phases and uncorrelated modes, the beam
@@ -6759,12 +6764,14 @@ Here, $x$ is the deflection of the oscillator, $\dot{n}$ is the average rate at 
     \label{eq:notreallycampbell}
 \end{equation}
 
-The rate of photon emission is given by:
+Here $\dot{n}$ denotes the photon emission rate $\dot{n}_{\mathrm{s}}$
+of Eq.~\eqref{eq:sr_photon_rate},
 \begin{equation}
     \dot{n} = \frac{60 \sqrt{3}}{72} \frac{r_0 c Q B}{\hbar}
 \end{equation}
 
-The variance in the photon energy is given by:
+For $\beta\simeq 1$, the second moment of the photon energy from
+Eq.~\eqref{eq:sr_photon_second_moment} becomes
 \begin{equation}
     \mean{E_\gamma^2} = \frac{11}{12} \frac{Q^2\hbar^2 \gamma^4 B^2}{m_0^2}
 \end{equation}
