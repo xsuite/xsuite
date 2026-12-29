@@ -6334,12 +6334,16 @@ $\Delta\Sigma^0=F(C_0)$ gives
 \Sigma_{n+1}^0=M\left(\Sigma_n^0+\Delta\Sigma^0\right)M^T .
 \label{eq:rad_recurrence}
 \end{equation}
+We define $D_{\rm end}$ as the covariance contributed by all the kicks
+in one turn, each transported to the end of the turn,
+\[
+D_{\rm end}\coloneqq M\Delta\Sigma^0 M^T .
+\]
 At equilibrium the covariance at the start of the turn is the same on
 successive turns. Setting $\Sigma_{n+1}^0=\Sigma_n^0=\Sigma_\infty^0$
 gives the discrete Lyapunov equation
 \begin{equation}
-\boxed{\Sigma_\infty^0=M\Sigma_\infty^0 M^T+D_{\rm end},\qquad
-D_{\rm end}=M\Delta\Sigma^0 M^T .}
+\boxed{\Sigma_\infty^0=M\Sigma_\infty^0 M^T+D_{\rm end}.}
 \label{eq:rad_lyap}
 \end{equation}
 The distinction between $\Delta\Sigma^0$ and $D_{\rm end}$ can be seen
