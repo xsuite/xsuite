@@ -6232,14 +6232,14 @@ Eq.~\eqref{eq:sigma_wewt}.
 \subsection{Full method}
 \label{sec:rad_full}
 
-In Eq.~\eqref{eq:grate_quantum} we added the changes in action due to
-all photons emitted in one turn. Consider a photon emitted just after
-the observation point and another emitted just before the particle
-returns to that point. The first kick has undergone nearly a full turn
-of damping, while the second has undergone almost none. In the full
-method (\texttt{radiation\_method='full'}) we account for this difference
-by transporting each kick to the observation point with the damped
-transfer matrices~\cite{ohmi_envelope,Forest_book2}.
+With the full method (\texttt{radiation\_method='full'}) we can compute
+the equilibrium beam sizes at any point in the ring without having to
+construct a symplectic one-turn map. We use the transfer matrices
+including radiation damping to compute the contribution of each photon
+kick to the beam covariance matrix at the observation point. We then
+determine the equilibrium covariance by requiring that it reproduce
+itself after one turn~\cite{ohmi_envelope,Forest_book2}. The rms beam
+sizes are the square roots of the corresponding diagonal elements.
 
 \subsubsection{Contribution of one kick}
 
