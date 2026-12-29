@@ -5993,7 +5993,7 @@ Average photon energy:
 \frac{ Q \hbar\beta^2 \gamma^2 B }{2 m_0}
 \end{equation}
 
-Photon energy variance:
+Second moment of the photon energy:
 \begin{equation}
 \left\langle E_\gamma^2\right\rangle=\frac{11}{27} E_{\gamma \mathrm{c}}^2
 =
@@ -6044,20 +6044,34 @@ By averaging over the beam distribution we obtain:
 \end{equation}
 
 \section{Equilibrium emittance}
+\label{sec:rad_linear_equilibrium}
 
-This section is based on the approach described in \cite{chao_eq_emit}.
+Radiation damping reduces the actions of the three modes. Fluctuations in
+the energy lost by photon emission increase them. At equilibrium these
+two effects balance over one turn. We first calculate the mean action of
+each mode (fast method). We then follow the evolution of all the second
+moments of the beam around the ring (full method).
 
-To account for the kicks experienced by the particles due to quantum excitation we note that the transverse momentum change due to an energy kick in the direction of the particle motion can be written as:
+In both cases we consider small deviations from the periodic closed orbit
+including the mean radiation loss and its compensation by the RF cavities.
+We assume an ultrarelativistic beam and evaluate the photon emission rate
+and spectrum on the closed orbit.
+
+\subsection{Momentum change due to photon emission}
+
+We assume that the photon is emitted in the direction of motion of the
+particle. The magnitude $P$ of the mechanical momentum changes while
+its direction stays the same. Hence, for either transverse component,
 \begin{align}
 P_{x,y}^\text{new} = P_{x,y}^\text{old}  \frac{P^\text{new}}{P^\text{old}}
 \end{align}
 
-From this:
+Subtracting the initial momentum gives
 \begin{align}
 P_{x,y}^\text{new} - P_{x,y}^\text{old} = P_{x,y}^\text{old}  \left(\frac{P^\text{new} - P^\text{old}}{P^\text{old}} \right)
 \end{align}
 
-Dividing by $P_0$:
+Dividing by $P_0$ gives
 \begin{align}
 \frac{P_{x,y}^\text{new} - P_{x,y}^\text{old}}{P_0} =
 \frac{P_{x,y}^\text{old}}{P_0}
@@ -6065,21 +6079,61 @@ Dividing by $P_0$:
 \frac{P_0}{P^\text{old}}
 \end{align}
 
-Using the accelerator coordinates definitions (Eqs.\,\ref{eq:coord1} and \ref{eq:coord2}), we obtain:
+Using the definitions in Eqs.~\eqref{eq:coord1} and~\eqref{eq:coord2},
+we obtain, for $u=x,y$,
+\begin{equation}
+\Delta p_u = \frac{p_u^{\rm kin}}{1+\delta}\Delta\delta,
+\qquad \Delta p_\zeta \simeq \Delta\delta \simeq -\frac{E_\gamma}{E_0}.
+\end{equation}
+Here $p_u^{\rm kin}=P_u/P_0$. At fixed position the vector potential
+does not change during emission, so the increments of the canonical and
+mechanical momenta are equal. In the following kick coefficients we write
+$p_x,p_y$ for the normalized mechanical momenta on the closed orbit.
+
+The mean loss is already included in the closed orbit. For a short interval
+$\dee t$, let $\eta$ be the total change in $\delta$ due to photon emission
+minus its mean. The photon count is Poisson distributed with mean
+$\dot N\dee t$. Since its variance is also $\dot N\dee t$, the fluctuations
+of the photon energies and of the photon count give
 \begin{align}
-\Delta p_{x,y} = \frac{p_{x,y}}{1 + \delta} \Delta \delta
+\mean{\eta^2}
+&=\frac{\dot N\dee t}{E_0^2}
+  \left(\operatorname{Var}(E_\gamma)+\mean{E_\gamma}^2\right)
+ =\frac{\dot N\mean{E_\gamma^2}}{E_0^2}\dee t .
+\label{eq:equilemi2}
 \end{align}
+We define the excitation per unit length along the reference trajectory by
+\begin{equation}
+q(s)\,\dee s = \mean{\eta^2}
+ = \frac{55\sqrt{3}}{72}\frac{P_{\rm s} E_{\gamma\mathrm{c}}}{E_0^2}\dee t ,
+\label{eq:rad_q}
+\end{equation}
+where we used $\dot N=P_{\rm s}/\mean{E_\gamma}$ and the photon energy
+moments given at the beginning of this chapter. The power and critical
+energy depend on the local particle energy, while $E_0$ is the reference
+energy. For a path length $\dee\ell$ along the closed orbit,
+$\dee t\simeq\dee\ell/c$.
 
-The corresponding change in normalized coordinates can be computed from Eq.\,\ref{eq:norm_coord}:
+\subsection{Fast method}
+\label{sec:rad_fast}
 
+Following Chao~\cite{chao_eq_emit}, we first calculate the change in action
+due to a single photon. We assume that the damping per turn is small and
+that the phases of the modes mix on a time scale short compared with the
+damping times. We compute the symplectic optics $W(s)$ by applying the
+same mean radiation kick to all particles as to the closed orbit
+(\texttt{radiation\_method='kick\_as\_co'}). The damping constants
+$\alpha_k$ are obtained separately from the map including damping.
+
+From Eq.~\eqref{eq:norm_coord} the change in normalized coordinates is
 \begin{equation}
 \left(\begin{array}{l}
-\Delta \tilde{x} \\
-\Delta \tilde{p}_x\\
-\Delta \tilde{y} \\
-\Delta \tilde{p}_y \\
-\Delta \tilde{\zeta} \\
-\Delta \tilde{p}_\zeta
+\Delta \hat{x} \\
+\Delta \hat{p}_x\\
+\Delta \hat{y} \\
+\Delta \hat{p}_y \\
+\Delta \hat{\zeta} \\
+\Delta \hat{p}_\zeta
 \end{array}\right)
 =
 W^{-1}
@@ -6093,32 +6147,31 @@ W^{-1}
 \end{array}\right)
 \end{equation}
 
-Using Eq.\,\ref{eq:winv} we obtain:
+Using the expression for $W^{-1}$ in Eq.~\eqref{eq:winv} we obtain
 \begin{align}
-&\Delta \hat{x} = \mathcal{K}_x \Delta \delta \label{eq:sr_dxhat}\\
-&\Delta \hat{p}_x = \mathcal{K}_{p_x} \Delta \delta \label{eq:sr_dxphat}\\
-&\Delta \hat{y} = \mathcal{K}_{y} \Delta \delta \\
-&\Delta \hat{p}_y = \mathcal{K}_{p_y} \Delta \delta\\
-&\Delta \hat{\zeta} = \mathcal{K}_{\zeta} \Delta \delta \\
-&\Delta \hat{p}_\zeta = \mathcal{K}_{p_{\zeta}}\Delta \delta
-\end{align}
-where:
-\begin{align}
-\mathcal{K}_x &=
-\left( \cfrac{a_{11}p_{x} + a_{13}p_{y} }{1 + \delta} + a_{15}\right)\\
-\mathcal{K}_{p_x} &=
-\left( \cfrac{b_{11}p_{x} + b_{13}p_{y} }{1 + \delta} + b_{15}\right)\\
-\mathcal{K}_y &=
-\left( \cfrac{a_{21}p_{x} + a_{23}p_{y} }{1 + \delta} + a_{25}\right)\\
-\mathcal{K}_{{p}_y} &=
-\left( \cfrac{b_{21}p_{x} + b_{23}p_{y} }{1 + \delta} + b_{25}\right)\\
-\mathcal{K}_{\zeta} &=
-\left( \cfrac{a_{31}p_{x} + a_{33}p_{y} }{1 + \delta} + a_{35}\right)\\
-\mathcal{K}_{p_\zeta} &=
-\left( \cfrac{b_{31}p_{x} + b_{33}p_{y} }{1 + \delta} + b_{35}\right)
+\Delta\hat{x} &= \mathcal K_x\Delta\delta, &
+\mathcal K_x &=
+ -\frac{b_{11}p_x+b_{13}p_y}{1+\delta}-b_{15},
+\label{eq:sr_dxhat}\\
+\Delta\hat{p}_x &= \mathcal K_{p_x}\Delta\delta, &
+\mathcal K_{p_x} &=
+ \frac{a_{11}p_x+a_{13}p_y}{1+\delta}+a_{15},
+\label{eq:sr_dxphat}\\
+\Delta\hat{y} &= \mathcal K_y\Delta\delta, &
+\mathcal K_y &=
+ -\frac{b_{21}p_x+b_{23}p_y}{1+\delta}-b_{25},\\
+\Delta\hat{p}_y &= \mathcal K_{p_y}\Delta\delta, &
+\mathcal K_{p_y} &=
+ \frac{a_{21}p_x+a_{23}p_y}{1+\delta}+a_{25},\\
+\Delta\hat{\zeta} &= \mathcal K_\zeta\Delta\delta, &
+\mathcal K_\zeta &=
+ -\frac{b_{31}p_x+b_{33}p_y}{1+\delta}-b_{35},\\
+\Delta\hat{p}_\zeta &= \mathcal K_{p_\zeta}\Delta\delta, &
+\mathcal K_{p_\zeta} &=
+ \frac{a_{31}p_x+a_{33}p_y}{1+\delta}+a_{35}.
 \end{align}
 
-The change in action (see Eq.\,\ref{eq:action}) associated with the first mode, due to the emission of a photon, can be written as:
+For the first mode, the change in action follows from Eq.~\eqref{eq:action},
 \begin{align}
 \Delta J_x &= \frac{1}{2}\left[
  \left(\hat{x} +\Delta \hat{x}\right)^2
@@ -6131,51 +6184,311 @@ The change in action (see Eq.\,\ref{eq:action}) associated with the first mode, 
 \right]
 \end{align}
 
-Averaging over all particles in the beam we obtain:
+For the fluctuating part of the kick over $\dee t$ we replace
+$\Delta\delta$ by $\eta$. The terms linear in $\eta$ vanish on averaging,
+since $\mean{\eta}=0$ and the fluctuations are independent of the incoming
+coordinates. Using Eqs.~\eqref{eq:sr_dxhat} and~\eqref{eq:sr_dxphat} gives
 \begin{align}
-\Delta \varepsilon_x = \langle\Delta J_x\rangle =
-\frac{1}{2}\left( \langle\Delta \hat{x}^2\rangle + \langle\Delta \hat{p}_{x}^2\rangle \right)
+\dee\varepsilon_x\big|_{\rm quant}
+&= \frac{1}{2}\left(\mean{(\Delta\hat{x})^2}
+                   +\mean{(\Delta\hat{p}_x)^2}\right) \nonumber\\
+&= \frac{1}{2}\left(\mathcal K_x^2+\mathcal K_{p_x}^2\right)q(s)\,\dee s .
 \end{align}
-
-Using Eqs.\,\ref{eq:sr_dxhat} and \ref{eq:sr_dxphat} we obtain:
-\begin{align}
-\Delta \varepsilon_x = \langle\Delta J_x\rangle =
-\frac{1}{2}\left(\mathcal{K}^2_x + \mathcal{K}^2_{p_x}\right)\langle\Delta \delta^2\rangle
-\end{align}
-
-Assuming that the kicks are uncorrelated we can obtain the emittance growth rate from quantum excitation by integrating over a full turn:
-\begin{align}
-\left(\frac {d\varepsilon_x}{dt} \right)_\text{quant}=
-\frac{1}{2T_0c}\int_0^C\left(\mathcal{K}^2_x + \mathcal{K}^2_{p_x}\right)\langle\dot{N} \Delta \delta^2\rangle \,ds
+The kicks at different locations are independent. Adding their contributions
+over one turn and dividing by the revolution period $T_0$ gives
+\begin{equation}
+\left(\frac{\dee\varepsilon_x}{\dee t}\right)_{\rm quant}
+=\frac{1}{2T_0}\int_0^C
+ \left(\mathcal K_x^2+\mathcal K_{p_x}^2\right)q(s)\,\dee s ,
 \label{eq:grate_quantum}
-\end{align}
-where $\dot{N}$ is the photon emission rate (number of photons per unit time), $T_0$ is the revolution period, and C is the circumference.
-
-By summing Eqs.\,\ref{eq:grate_rad_damp} and \ref{eq:grate_quantum} we obtain the total instantaneous growth rate:
-\begin{align}
-\frac {d\varepsilon_x}{dt} =
-\left(\frac {d\varepsilon_x}{dt}\right)_\text{damp}
-+
-\left(\frac {d\varepsilon_x}{dt}\right)_\text{quant}
-=
-- \frac{2\alpha_x}{T_0}  \varepsilon_x
-+
-\frac{1}{2T_0c}\int_0^C\left(\mathcal{K}^2_x + \mathcal{K}^2_{p_x}\right)\langle\dot{N} \Delta \delta^2\rangle \,ds
-\end{align}
-
-By setting the derivative to zero we obtain the value of the equilibrium emittance:
-\begin{align}
-\varepsilon_x=
-\frac{1}{4\alpha_xc}\int_0^C\left(\mathcal{K}^2_x + \mathcal{K}^2_{p_x}\right)\langle\dot{N} \Delta \delta^2\rangle \,ds
+\end{equation}
+where $C$ is the circumference. Adding the damping term from
+Eq.~\eqref{eq:grate_rad_damp} gives
+\begin{equation}
+\frac{\dee\varepsilon_x}{\dee t}
+=-\frac{2\alpha_x}{T_0}\varepsilon_x+
+ \frac{1}{2T_0}\int_0^C
+ \left(\mathcal K_x^2+\mathcal K_{p_x}^2\right)q(s)\,\dee s .
+\end{equation}
+Setting the derivative to zero gives the equilibrium emittance
+\begin{equation}
+\boxed{\varepsilon_x=\frac{1}{4\alpha_x}\int_0^C
+ \left(\mathcal K_x^2+\mathcal K_{p_x}^2\right)q(s)\,\dee s .}
 \label{eq:equilemi1}
-\end{align}
+\end{equation}
+Approximating the path length $\dee\ell$ by $\dee s$ and using
+Eq.~\eqref{eq:equilemi2}, we can also write
+\begin{equation}
+\varepsilon_x=
+\frac{1}{4\alpha_x c}\int_0^C
+ \left(\mathcal K_x^2+\mathcal K_{p_x}^2\right)
+ \frac{\dot N\mean{E_\gamma^2}}{E_0^2}\,\dee s .
+\end{equation}
+The same calculation gives $\varepsilon_y$ and $\varepsilon_\zeta$.
+For uniformly distributed phases and uncorrelated modes, the beam
+covariance is then given by $\Sigma(s)=W(s)E W(s)^T$ as in
+Eq.~\eqref{eq:sigma_wewt}.
 
-In the ultra-relativistic approximation:
+\subsection{Full method}
+\label{sec:rad_full}
+
+In Eq.~\eqref{eq:grate_quantum} we added the changes in action due to
+all photons emitted in one turn. Consider a photon emitted just after
+the observation point and another emitted just before the particle
+returns to that point. The first kick has undergone nearly a full turn
+of damping, while the second has undergone almost none. In the full
+method (\texttt{radiation\_method='full'}) we account for this difference
+by transporting each kick to the observation point with the damped
+transfer matrices~\cite{ohmi_envelope,Forest_book2}.
+
+\subsubsection{Contribution of one kick}
+
+Let $R(s)$ be the transfer matrix from the start of the ring to $s$,
+obtained by linearizing the motion about the closed orbit with mean
+radiation enabled. We write $R(0)=I$ and $M=R(C)$.
+The change in the canonical coordinates due to the fluctuating part of
+the radiation kick at $u$ is
+\begin{equation}
+\Delta z = g(u)\eta,\qquad
+g(u)=\left(0,\frac{p_x^{\rm kin}}{1+\delta},0,
+              \frac{p_y^{\rm kin}}{1+\delta},0,1\right)^T_{\!u}.
+\label{eq:rad_kick}
+\end{equation}
+For example, the same photon changes both $p_x$ and $p_\zeta$.
+Their covariance therefore receives a contribution
+$\mean{\Delta p_x\,\Delta p_\zeta} =
+[p_x^{\rm kin}/(1+\delta)]\,q(u)\,\dee u$.
+For all six coordinates we obtain
+\begin{equation}
+\mean{\Delta z\,\Delta z^T}
+=g(u)g(u)^T q(u)\,\dee u .
+\end{equation}
+
+At a downstream location $s$ the change in coordinates is
+\begin{equation}
+\Delta z(s)=R(s)R(u)^{-1}g(u)\eta.
+\end{equation}
+It is convenient to transport the kick direction back to the start of
+the ring and to write $v(u)=R(u)^{-1}g(u)$. Its contribution to the
+covariance at $s$ is then
+\begin{equation}
+\mean{\Delta z(s)\Delta z(s)^T}
+=R(s)v(u)v(u)^T R(s)^T q(u)\,\dee u .
+\end{equation}
+
+\subsubsection{Equilibrium at the start of the ring}
+
+Let $\Sigma_n^0$ be the covariance at the start of turn $n$, as defined in
+Eq.~\eqref{eq:covariance_definition}. In the absence of fluctuations
+the covariance at $s$ would be $R(s)\Sigma_n^0 R(s)^T$. Since the kicks
+are independent of each other and of the incoming coordinates, we can
+add their contributions to obtain
 \begin{align}
-\langle\dot{N} \Delta \delta^2\rangle =
-\frac{\langle\dot{N} (\Delta E)^2\rangle}{E_0^2}
-\label{eq:equilemi2}
+F(s)&=\int_0^s v(u)v(u)^T q(u)\,\dee u ,
+\label{eq:rad_backdiff}\\
+\Sigma_n(s)&=R(s)\left[\Sigma_n^0+F(s)\right]R(s)^T .
+\label{eq:rad_local}
 \end{align}
+At the end of the turn we have $R(C)=M$. Writing
+$\Delta\Sigma^0=F(C)$ gives
+\begin{equation}
+\Sigma_{n+1}^0=M\left(\Sigma_n^0+\Delta\Sigma^0\right)M^T .
+\label{eq:rad_recurrence}
+\end{equation}
+At equilibrium the covariance at the start of the turn is the same on
+successive turns. Setting $\Sigma_{n+1}^0=\Sigma_n^0=\Sigma_\infty^0$
+gives the discrete Lyapunov equation
+\begin{equation}
+\boxed{\Sigma_\infty^0=M\Sigma_\infty^0 M^T+D_{\rm end},\qquad
+D_{\rm end}=M\Delta\Sigma^0 M^T .}
+\label{eq:rad_lyap}
+\end{equation}
+The distinction between $\Delta\Sigma^0$ and $D_{\rm end}$ can be seen
+by considering a single kick at the start of the ring. Its contribution
+to $\Delta\Sigma^0$ is the covariance of the kick itself. Its contribution
+to $D_{\rm end}$ includes the transport through the entire ring.
+If all eigenvalues of $M$ have modulus smaller than one, the equilibrium
+is unique and can also be written as the sum over all previous turns,
+\begin{equation}
+\Sigma_\infty^0=\sum_{n=0}^{\infty}M^nD_{\rm end}(M^T)^n .
+\end{equation}
+
+\subsubsection{Solution in the basis of eigenvectors}
+
+For three damped oscillatory modes we write the eigenvalues of $M$ as
+\begin{equation}
+\lambda_{2k-1}=\e^{-\alpha_k+\ii\mu_k},\qquad
+\lambda_{2k}=\lambda_{2k-1}^*,\qquad k=1,2,3 ,
+\end{equation}
+where the indices $1,2,3$ refer to $x,y,\zeta$, respectively.
+Assuming that the six eigenvectors form a basis, we have
+\begin{equation}
+M=B\Lambda B^{-1},\qquad \Lambda=\diag(\lambda_1,\ldots,\lambda_6).
+\end{equation}
+We transform the equilibrium covariance and the accumulated excitation
+to this basis,
+\begin{equation}
+\mathcal S=B^{-1}\Sigma_\infty^0 B^{-T},\qquad
+\Delta\mathcal S=B^{-1}\Delta\Sigma^0 B^{-T},
+\end{equation}
+where $B^{-T}=(B^{-1})^T$. We use the ordinary transpose throughout,
+since for the complex coordinates $w=B^{-1}(z-\mean{z})$ we form
+$\mean{ww^T}$.
+
+Multiplying Eq.~\eqref{eq:rad_recurrence} at equilibrium on the left by
+$B^{-1}$ and on the right by $B^{-T}$ gives
+\begin{equation}
+\mathcal S=\Lambda(\mathcal S+\Delta\mathcal S)\Lambda .
+\end{equation}
+As $\Lambda$ is diagonal, each matrix element satisfies a scalar equation,
+\begin{align}
+\mathcal S_{ij}
+ &=\lambda_i\lambda_j(\mathcal S_{ij}+\Delta\mathcal S_{ij}),\\
+(1-\lambda_i\lambda_j)\mathcal S_{ij}
+ &=\lambda_i\lambda_j\Delta\mathcal S_{ij}.
+\end{align}
+Hence
+\begin{equation}
+\boxed{\mathcal S_{ij}=
+ \frac{\lambda_i\lambda_j}{1-\lambda_i\lambda_j}\Delta\mathcal S_{ij}.}
+\label{eq:rad_full}
+\end{equation}
+The factor $\lambda_i\lambda_j$ in the numerator accounts for the
+transport from $\Delta\Sigma^0$ to $D_{\rm end}$ in Eq.~\eqref{eq:rad_lyap}.
+Both $\Delta\mathcal S$ and $\mathcal S$ are in general complex. We keep
+the imaginary parts until we recover the physical covariance,
+\begin{equation}
+\Sigma_\infty^0=\Ree\left(B\mathcal S B^T\right).
+\end{equation}
+The imaginary part of this last product vanishes in exact arithmetic.
+
+\subsubsection{Equilibrium emittances}
+
+To relate $\mathcal S$ to the actions, we need to specify the
+normalization of the eigenvectors. Let $a_k+\ii b_k$ be an eigenvector
+for mode $k$. We choose the member of each conjugate pair and its scale
+so that $a_k^T S b_k=1$ in canonical coordinates, with $S$ given by
+Eq.~\eqref{eq:symplectic_matrix}. This assumes a nonzero symplectic
+product for each pair. We then form
+\begin{align}
+W_{\rm d}&=(a_1,b_1,a_2,b_2,a_3,b_3),\\
+B&=W_{\rm d}\diag(C_2,C_2,C_2),\qquad
+C_2=\frac{1}{\sqrt{2}}\begin{pmatrix}1&1\\ \ii&-\ii\end{pmatrix}.
+\end{align}
+The subscript $\rm d$ indicates that the eigenvectors are those of the
+damped map. In general $W_{\rm d}$ is not symplectic.
+
+For the first mode, denoting the first two components of
+$W_{\rm d}^{-1}(z-\mean{z})$ by $\hat x,\hat p_x$, we obtain
+\begin{equation}
+w_1=\frac{\hat x-\ii\hat p_x}{\sqrt{2}},\qquad
+w_2=\frac{\hat x+\ii\hat p_x}{\sqrt{2}} .
+\end{equation}
+Their product is $w_1w_2=(\hat x^2+\hat p_x^2)/2=J_x$. Averaging and
+repeating the calculation for the other two modes gives
+\begin{equation}
+\varepsilon_x=\mathcal S_{12},\qquad
+\varepsilon_y=\mathcal S_{34},\qquad
+\varepsilon_\zeta=\mathcal S_{56}.
+\end{equation}
+Since $\lambda_{2k-1}\lambda_{2k}=\e^{-2\alpha_k}$,
+Eq.~\eqref{eq:rad_full} gives the mean action at the start of the ring,
+\begin{equation}
+\boxed{\varepsilon_k=
+ \frac{\Delta\mathcal S_{2k-1,2k}}{\e^{2\alpha_k}-1}.}
+\label{eq:rad_mode}
+\end{equation}
+These mean actions can depend on the observation point. In general they
+differ from the symplectic eigenemittances obtained from the canonical
+covariance. Correlations between modes and a nonuniform distribution in
+phase can make all the entries of $\mathcal S$ relevant to the beam sizes.
+
+We can now recover the fast method. In the limit of weak damping, for
+well separated modes, the transport in normalized coordinates approaches
+a rotation in each mode plane. A rotation preserves the sum of the
+squares of the two kick components. Therefore, for the first mode,
+\begin{equation}
+\Delta\mathcal S_{12}\simeq
+\frac{1}{2}\int_0^C(\mathcal K_x^2+\mathcal K_{p_x}^2)q(s)\,\dee s .
+\end{equation}
+Using $\e^{2\alpha_x}-1\simeq 2\alpha_x$ in Eq.~\eqref{eq:rad_mode}
+then gives Eq.~\eqref{eq:equilemi1}.
+
+\subsubsection{Beam sizes along the ring}
+
+Once $\Sigma_\infty^0$ is known, Eq.~\eqref{eq:rad_local} gives
+\begin{equation}
+\boxed{\Sigma_\infty(s)=R(s)\left[\Sigma_\infty^0+F(s)\right]R(s)^T .}
+\end{equation}
+The rms beam sizes follow directly,
+\begin{equation}
+\sigma_x(s)=\sqrt{\Sigma_{\infty,11}(s)},\qquad
+\sigma_y(s)=\sqrt{\Sigma_{\infty,33}(s)},\qquad
+\sigma_\zeta(s)=\sqrt{\Sigma_{\infty,55}(s)} .
+\end{equation}
+Since $F(0)=0$ and $F(C)=\Delta\Sigma^0$, Eq.~\eqref{eq:rad_lyap}
+ensures that $\Sigma_\infty(C)=\Sigma_\infty(0)$. Omitting $F(s)$
+would give a beam that continues to damp along the ring.
+
+For a discrete lattice, let $A_i$ be the damped map from the entrance
+of element $i$ to its exit and $Q_i$ the covariance of a single lumped
+kick. If the kick is applied at the entrance, its contribution passes
+through $A_i$. If it is applied at the exit, it first affects the beam
+there. The two recursions are
+\begin{align}
+\Sigma_{i+1}&=A_i(\Sigma_i+Q_i)A_i^T &&\text{(entrance kick)},\\
+\Sigma_{i+1}&=A_i\Sigma_i A_i^T+Q_i &&\text{(exit kick)}.
+\end{align}
+In each case $Q_i$ must be evaluated at the chosen kick location.
+For a thick element containing several radiation steps we can apply
+the same rule at each step. Equivalently, in Eq.~\eqref{eq:rad_backdiff}
+we sum $R_j^{-1}Q_j R_j^{-T}$ over all kicks upstream of the observation
+point, with $R_j$ evaluated at the position of kick $j$.
+
+\subsubsection{Equivalent calculation in slope coordinates}
+
+Since a collinear photon emission leaves the direction of motion
+unchanged, the kick takes a particularly simple form in slope coordinates.
+At a point where the transverse canonical and mechanical momenta
+coincide, the paraxial approximation gives $x'\simeq p_x/(1+\delta)$.
+Linearizing this relation about the closed orbit gives
+\begin{equation}
+\Delta x'=b\,\Delta p_x-b^2p_x^{\rm co}\Delta p_\zeta,\qquad
+b=\frac{1}{1+\delta^{\rm co}},
+\end{equation}
+where we used $\Delta\delta\simeq\Delta p_\zeta$. Substituting the
+momentum change from Eq.~\eqref{eq:rad_kick} gives $\Delta x'=0$.
+The same argument gives $\Delta y'=0$.
+
+Writing $r=(x,x',y,y',\zeta,p_\zeta)^T$, the transformation of small
+deviations is $\Delta r=T(s)\Delta z$, with
+\begin{equation}
+T(s)=\begin{pmatrix}
+1&0&0&0&0&0\\
+0&b&0&0&0&-b^2p_x^{\rm co}\\
+0&0&1&0&0&0\\
+0&0&0&b&0&-b^2p_y^{\rm co}\\
+0&0&0&0&1&0\\
+0&0&0&0&0&1
+\end{pmatrix}.
+\label{eq:rad_transform}
+\end{equation}
+If the vector potential contributes to the transverse momenta, we must
+differentiate the expressions for the mechanical momenta when forming
+$T(s)$. We can now repeat the calculation using
+\begin{equation}
+R_r(s)=T(s)R(s)T(0)^{-1},\qquad
+g_r(s)=T(s)g(s)=(0,0,0,0,0,1)^T .
+\end{equation}
+Only the $(6,6)$ entry of the local kick covariance is nonzero.
+To obtain the canonical beam covariance we transform back at each
+observation point,
+\begin{equation}
+\Sigma_\infty(s)=T(s)^{-1}\Sigma_{\infty,r}(s)T(s)^{-T}.
+\end{equation}
+For the mode emittances we first transform the eigenvectors of $R_r(C)$
+back to canonical coordinates with $T(0)^{-1}$. We then normalize each
+pair as in the derivation of Eq.~\eqref{eq:rad_mode}.
 
 \section{Radiation integrals}
 
