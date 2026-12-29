@@ -6436,12 +6436,24 @@ Hence
 \end{equation}
 The factor $\lambda_i\lambda_j$ in the numerator accounts for the
 transport from $\Delta\Sigma^0$ to $D_{\rm end}$ in Eq.~\eqref{eq:rad_lyap}.
-Both $\Delta\mathcal S$ and $\mathcal S$ are in general complex. We keep
-the imaginary parts until we recover the physical covariance,
+
+To recover the covariance in the original coordinates, we multiply
+the defining equation $\mathcal S=B^{-1}\Sigma_\infty^0 B^{-T}$
+on the left by $B$ and on the right by $B^T$. We obtain
+\[
+B\mathcal S B^T
+=\underbrace{BB^{-1}}_{I}\,\Sigma_\infty^0\,
+ \underbrace{B^{-T}B^T}_{I}
+=\Sigma_\infty^0 .
+\]
+Although $B$ and $\mathcal S$ are in general complex, the product
+$B\mathcal S B^T$ is real in exact arithmetic, since it is the covariance
+of the real coordinates $z_{\rm c}$. Round-off errors can leave a small
+imaginary part. We therefore take the real part only after forming the
+product,
 \begin{equation}
 \Sigma_\infty^0=\Ree\left(B\mathcal S B^T\right).
 \end{equation}
-The imaginary part of this last product vanishes in exact arithmetic.
 
 \subsubsection{Equilibrium emittances}
 
