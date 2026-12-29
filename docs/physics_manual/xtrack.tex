@@ -5958,7 +5958,7 @@ r_0=Q^2 /\left(4 \pi \epsilon_0 m_0 c^2\right)
 
 Curvature, rigidity, field:
 \begin{equation}
-\frac{1}{\rho}=\frac{Q B}{p}=\frac{Q B}{m_0 c \beta \gamma}
+\frac{1}{\rho}=\frac{Q B}{P}=\frac{Q B}{m_0 c \beta \gamma}
 \end{equation}
 
 Emitted power:
@@ -5975,13 +5975,13 @@ Critical frequency:
 
 Critical energy:
 \begin{equation}
-E_{\gamma \mathrm{c}}=\hbar \omega_{\mathrm{c}}
+E_{\gamma\mathrm{c}}=\hbar \omega_{\mathrm{c}}
 =\frac{3 Q \hbar\beta^2 \gamma^2 B }{2 m_0}
 \end{equation}
 
 Mean number of photons emitted per unit time:
 \begin{equation}
-\dot{n}_{\mathrm{s}}=\frac{15 \sqrt{3}}{8}\frac{P_{\mathrm{s}}}{E_{\gamma \mathrm{c}}}
+\dot{n}_{\mathrm{s}}=\frac{15 \sqrt{3}}{8}\frac{P_{\mathrm{s}}}{E_{\gamma\mathrm{c}}}
 =\frac{60 \sqrt{3}}{72}
 \frac{ r_0 c Q B}{\hbar}
 \label{eq:sr_photon_rate}
@@ -5989,7 +5989,7 @@ Mean number of photons emitted per unit time:
 
 Average photon energy:
 \begin{equation}
-\left\langle E_\gamma\right\rangle=\frac{8 \sqrt{3}}{45} E_{\gamma \mathrm{c}}
+\mean{E_\gamma}=\frac{8 \sqrt{3}}{45} E_{\gamma\mathrm{c}}
 =\frac{8 \sqrt{3}}{15}
 \frac{ Q \hbar\beta^2 \gamma^2 B }{2 m_0}
 \label{eq:sr_photon_mean}
@@ -5997,7 +5997,7 @@ Average photon energy:
 
 Second moment of the photon energy:
 \begin{equation}
-\left\langle E_\gamma^2\right\rangle=\frac{11}{27} E_{\gamma \mathrm{c}}^2
+\mean{E_\gamma^2}=\frac{11}{27} E_{\gamma\mathrm{c}}^2
 =
 \frac{11}{12}\frac{ Q^2\hbar^2\beta^4\gamma^4 B^2 }{ m_0^2}
 \label{eq:sr_photon_second_moment}
@@ -6022,25 +6022,32 @@ The algorithm to generate photon energies with the appropriate distribution is d
 \section{Damping from synchrotron radiation}
 \label{section:sr_damping_times}
 
-The damping constants from synchrotron radiation can be easily obtained from the magnitude of the eigenvalues of the one-turn matrix:
+Let $\lambda_x,\lambda_y,\lambda_\zeta$ denote one eigenvalue from
+each conjugate pair of the one-turn matrix including mean radiation.
+Their moduli give the amplitude damping decrements per turn,
 \begin{align}
-\alpha_x &= -\log( \lvert \lambda_x \rvert)\\
-\alpha_y &= -\log( \lvert \lambda_y \rvert)\\
-\alpha_\zeta &= -\log( \lvert \lambda_\zeta \rvert)
+\alpha^{\mathrm{rad}}_x &= -\log( \lvert \lambda_x \rvert)\\
+\alpha^{\mathrm{rad}}_y &= -\log( \lvert \lambda_y \rvert)\\
+\alpha^{\mathrm{rad}}_\zeta &= -\log( \lvert \lambda_\zeta \rvert)
 \end{align}
 
-The damping acts such that:
+For a revolution period $T_0$, the corresponding amplitude damping
+rates in $\mathrm{s}^{-1}$ are
 \begin{equation}
-\frac{1}{A_x} \frac{dA_x}{dt} = - \frac{\alpha_x}{T_0}
+\Gamma_k=\frac{\alpha^{\mathrm{rad}}_k}{T_0},\qquad k=x,y,\zeta .
+\label{eq:sr_damping_rates}
 \end{equation}
-where $T_0$ is the revolution period.
+For example, the horizontal amplitude satisfies
+\begin{equation}
+\frac{1}{A_x} \frac{\dee A_x}{\dee t} = -\Gamma_x = -\frac{\alpha^{\mathrm{rad}}_x}{T_0}.
+\end{equation}
 From Eq.\,\ref{eq:ampl_x} we obtain:
 \begin{equation}
-\frac{dJ_x}{dt} = - \frac{2\alpha_x}{T_0}  J_x
+\frac{\dee J_x}{\dee t} = - \frac{2\alpha^{\mathrm{rad}}_x}{T_0}  J_x
 \end{equation}
 By averaging over the beam distribution we obtain:
 \begin{equation}
-\frac{d\varepsilon_x}{dt} = - \frac{2\alpha_x}{T_0}  \varepsilon_x
+\frac{\dee\varepsilon_x}{\dee t} = - \frac{2\alpha^{\mathrm{rad}}_x}{T_0}  \varepsilon_x
 \label{eq:grate_rad_damp}
 \end{equation}
 
@@ -6139,9 +6146,9 @@ q(s)\,\dee s = \mean{\eta^2}
 \label{eq:rad_q}
 \end{equation}
 The power and critical energy depend on the local particle energy,
-while $E_0$ is the reference
-energy. For a path length $\dee\ell$ along the closed orbit,
-$\dee t\simeq\dee\ell/c$.
+while $E_0$ is the reference energy. For a path length $\dee s'$ along
+the closed orbit,
+$\dee t\simeq\dee s'/c$.
 
 \subsection{Fast method}
 \label{sec:rad_fast}
@@ -6151,8 +6158,8 @@ due to a single photon. We assume that the damping per turn is small and
 that the phases of the modes mix on a time scale short compared with the
 damping times. We compute the symplectic optics $W(s)$ by applying the
 same mean radiation kick to all particles as to the closed orbit
-(\texttt{radiation\_method='kick\_as\_co'}). The damping constants
-$\alpha_k$ are obtained separately from the map including damping.
+(\texttt{radiation\_method='kick\_as\_co'}). The damping decrements
+$\alpha^{\mathrm{rad}}_k$ are obtained separately from the map including damping.
 
 From Eq.~\eqref{eq:norm_coord} the change in normalized coordinates is
 \begin{equation}
@@ -6227,29 +6234,29 @@ The kicks at different locations are independent. Adding their contributions
 over one turn and dividing by the revolution period $T_0$ gives
 \begin{equation}
 \left(\frac{\dee\varepsilon_x}{\dee t}\right)_{\rm quant}
-=\frac{1}{2T_0}\int_0^C
+=\frac{1}{2T_0}\int_0^{C_0}
  \left(\mathcal K_x^2+\mathcal K_{p_x}^2\right)q(s)\,\dee s ,
 \label{eq:grate_quantum}
 \end{equation}
-where $C$ is the circumference. Adding the damping term from
+where $C_0$ is the circumference of the reference orbit. Adding the damping term from
 Eq.~\eqref{eq:grate_rad_damp} gives
 \begin{equation}
 \frac{\dee\varepsilon_x}{\dee t}
-=-\frac{2\alpha_x}{T_0}\varepsilon_x+
- \frac{1}{2T_0}\int_0^C
+=-\frac{2\alpha^{\mathrm{rad}}_x}{T_0}\varepsilon_x+
+ \frac{1}{2T_0}\int_0^{C_0}
  \left(\mathcal K_x^2+\mathcal K_{p_x}^2\right)q(s)\,\dee s .
 \end{equation}
 Setting the derivative to zero gives the equilibrium emittance
 \begin{equation}
-\boxed{\varepsilon_x=\frac{1}{4\alpha_x}\int_0^C
+\boxed{\varepsilon_x=\frac{1}{4\alpha^{\mathrm{rad}}_x}\int_0^{C_0}
  \left(\mathcal K_x^2+\mathcal K_{p_x}^2\right)q(s)\,\dee s .}
 \label{eq:equilemi1}
 \end{equation}
-Approximating the path length $\dee\ell$ by $\dee s$ and using
+Approximating the path length $\dee s'$ by $\dee s$ and using
 Eq.~\eqref{eq:equilemi2}, we can also write
 \begin{equation}
 \varepsilon_x=
-\frac{1}{4\alpha_x c}\int_0^C
+\frac{1}{4\alpha^{\mathrm{rad}}_x c}\int_0^{C_0}
  \left(\mathcal K_x^2+\mathcal K_{p_x}^2\right)
  \frac{\dot{n}_{\mathrm{s}}\mean{E_\gamma^2}}{E_0^2}\,\dee s .
 \end{equation}
@@ -6273,7 +6280,7 @@ itself after one turn~\cite{ohmi_envelope,Forest_book2}.
 
 Let $R(s)$ be the transfer matrix from the start of the ring to $s$,
 obtained by linearizing the motion about the closed orbit with mean
-radiation enabled. We write $R(0)=I$ and $M=R(C)$.
+radiation enabled. We write $R(0)=I$ and $M=R(C_0)$.
 The change in the canonical coordinates due to the fluctuating part of
 the radiation kick at $u$ is
 \begin{equation}
@@ -6317,8 +6324,8 @@ F(s)&=\int_0^s v(u)v(u)^T q(u)\,\dee u ,
 \Sigma_n(s)&=R(s)\left[\Sigma_n^0+F(s)\right]R(s)^T .
 \label{eq:rad_local}
 \end{align}
-At the end of the turn we have $R(C)=M$. Writing
-$\Delta\Sigma^0=F(C)$ gives
+At the end of the turn we have $R(C_0)=M$. Writing
+$\Delta\Sigma^0=F(C_0)$ gives
 \begin{equation}
 \Sigma_{n+1}^0=M\left(\Sigma_n^0+\Delta\Sigma^0\right)M^T .
 \label{eq:rad_recurrence}
@@ -6345,10 +6352,13 @@ is unique and can also be written as the sum over all previous turns,
 
 For three damped oscillatory modes we write the eigenvalues of $M$ as
 \begin{equation}
-\lambda_{2k-1}=\e^{-\alpha_k+\ii\mu_k},\qquad
+\lambda_{2k-1}=\e^{-\alpha^{\mathrm{rad}}_k+\ii\mu_k},\qquad
 \lambda_{2k}=\lambda_{2k-1}^*,\qquad k=1,2,3 ,
 \end{equation}
-where the indices $1,2,3$ refer to $x,y,\zeta$, respectively.
+where the mode index $k=1,2,3$ refers to $x,y,\zeta$, respectively.
+Thus $\lambda_1=\lambda_x$, $\lambda_3=\lambda_y$ and
+$\lambda_5=\lambda_\zeta$ in the notation of
+Section~\ref{section:sr_damping_times}.
 Assuming that the six eigenvectors form a basis, we have
 \begin{equation}
 M=B\Lambda B^{-1},\qquad \Lambda=\diag(\lambda_1,\ldots,\lambda_6).
@@ -6419,11 +6429,11 @@ repeating the calculation for the other two modes gives
 \varepsilon_y=\mathcal S_{34},\qquad
 \varepsilon_\zeta=\mathcal S_{56}.
 \end{equation}
-Since $\lambda_{2k-1}\lambda_{2k}=\e^{-2\alpha_k}$,
+Since $\lambda_{2k-1}\lambda_{2k}=\e^{-2\alpha^{\mathrm{rad}}_k}$,
 Eq.~\eqref{eq:rad_full} gives the mean action at the start of the ring,
 \begin{equation}
 \boxed{\varepsilon_k=
- \frac{\Delta\mathcal S_{2k-1,2k}}{\e^{2\alpha_k}-1}.}
+ \frac{\Delta\mathcal S_{2k-1,2k}}{\e^{2\alpha^{\mathrm{rad}}_k}-1}.}
 \label{eq:rad_mode}
 \end{equation}
 These mean actions can depend on the observation point. In general they
@@ -6437,9 +6447,9 @@ a rotation in each mode plane. A rotation preserves the sum of the
 squares of the two kick components. Therefore, for the first mode,
 \begin{equation}
 \Delta\mathcal S_{12}\simeq
-\frac{1}{2}\int_0^C(\mathcal K_x^2+\mathcal K_{p_x}^2)q(s)\,\dee s .
+\frac{1}{2}\int_0^{C_0}(\mathcal K_x^2+\mathcal K_{p_x}^2)q(s)\,\dee s .
 \end{equation}
-Using $\e^{2\alpha_x}-1\simeq 2\alpha_x$ in Eq.~\eqref{eq:rad_mode}
+Using $\e^{2\alpha^{\mathrm{rad}}_x}-1\simeq 2\alpha^{\mathrm{rad}}_x$ in Eq.~\eqref{eq:rad_mode}
 then gives Eq.~\eqref{eq:equilemi1}.
 
 \subsubsection{Beam sizes along the ring}
@@ -6454,8 +6464,8 @@ The rms beam sizes follow directly,
 \sigma_y(s)=\sqrt{\Sigma_{\infty,33}(s)},\qquad
 \sigma_\zeta(s)=\sqrt{\Sigma_{\infty,55}(s)} .
 \end{equation}
-Since $F(0)=0$ and $F(C)=\Delta\Sigma^0$, Eq.~\eqref{eq:rad_lyap}
-ensures that $\Sigma_\infty(C)=\Sigma_\infty(0)$. Omitting $F(s)$
+Since $F(0)=0$ and $F(C_0)=\Delta\Sigma^0$, Eq.~\eqref{eq:rad_lyap}
+ensures that $\Sigma_\infty(C_0)=\Sigma_\infty(0)$. Omitting $F(s)$
 would give a beam that continues to damp along the ring.
 
 For a discrete lattice, let $A_i$ be the damped map from the entrance
@@ -6514,11 +6524,15 @@ observation point,
 \begin{equation}
 \Sigma_\infty(s)=T(s)^{-1}\Sigma_{\infty,r}(s)T(s)^{-T}.
 \end{equation}
-For the mode emittances we first transform the eigenvectors of $R_r(C)$
+For the mode emittances we first transform the eigenvectors of $R_r(C_0)$
 back to canonical coordinates with $T(0)^{-1}$. We then normalize each
 pair as in the derivation of Eq.~\eqref{eq:rad_mode}.
 
 \section{Radiation integrals}
+
+In this section $\alpha_u,\beta_u,\gamma_u$ denote the Twiss parameters
+in plane $u=x,y$. We use $\Gamma_k$ for the amplitude damping rates
+defined in Eq.~\eqref{eq:sr_damping_rates}.
 
 Xsuite can compute the following radiation integrals:
 \begin{align}
@@ -6534,10 +6548,11 @@ Xsuite can compute the following radiation integrals:
 
 The following quantities are used in the calculation.
 \begin{itemize}
-\item Horizontal and vertical curvature of the particle trajectory:
+\item Horizontal and vertical curvatures of the particle trajectory for
+the signed reference charge $q_0$ ($Q=|q_0|$) and $\beta\simeq 1$,
 \begin{align}
-    &h_x = \frac{B_y Q}{m_0 c \gamma}    \label{eq:curvx}\\
-    &h_y = -\frac{B_x Q}{m_0 c \gamma}   \label{eq:curvy}
+    &h_x = \frac{B_y q_0}{m_0 c \gamma}    \label{eq:curvx}\\
+    &h_y = -\frac{B_x q_0}{m_0 c \gamma}   \label{eq:curvy}
 \end{align}
 \item Total transverse curvature and relation to the transverse magnetic field:
 \begin{equation}
@@ -6553,13 +6568,19 @@ which is related to the transverse magnetic field by:
     \curlyH_x = \gamma_x D_x^2 + 2 \alpha_x D_x D_x' + \beta_x D_x'^2\\
     \curlyH_y = \gamma_y D_y^2 + 2 \alpha_y D_y D_y' + \beta_y D_y'^2
 \end{align}
-\item The derivative of the dispersion $D'_{x,y}$ can be obtained from the transverse
-momentum dispersion $D_{p_{x,y}}$ using the relation:
+\item For $u=x,y$, the slope dispersion $D_u'$ follows from the
+momentum dispersion $D_{p_u}$ using the paraxial relation in
+Eq.~\eqref{eq:rad_transform}. Where the mechanical and canonical
+transverse momenta coincide,
 \begin{equation}
-    D'_{x,y} = \totder{D_{x,y}}{s} = \totder{x'}{\delta} =
-      \totder{~}{\delta} \frac{p_{x,y}}{1+\delta} = (1 - \delta)D_{p_{x,y}} - p_{x,y}
+    D_u' = \totder{u'}{\delta}
+          = \totder{}{\delta}\left(\frac{p_u}{1+\delta}\right)
+          = \frac{D_{p_u}}{1+\delta}-\frac{p_u}{(1+\delta)^2}
+          \simeq (1-\delta)D_{p_u}-p_u ,
     \label{eq:ddispder}
 \end{equation}
+where the last expression retains first-order terms in the closed-orbit
+values of $\delta$ and $p_u$.
 \item $h_{0x}$ and $h_{0y}$ are the curvatures of the reference trajectory. The path
 length on the particle trajectory is related to the path length on the reference trajectory by:
 \begin{equation}
@@ -6582,29 +6603,29 @@ The radiation integrals can be used to compute the following quantities
 
     \item Energy loss per turn:
     \begin{equation}
-        U_s = \frac{2}{3} r_0 E_0 \gamma^3 I_2
+        U_{\mathrm{s}} = \frac{2}{3} r_0 E_0 \gamma^3 I_2
     \end{equation}
 
     \item Damping partition numbers:
     \begin{align}
-        J_x &= 1 - \frac{I_{4x}}{I_2}\\
-        J_y &= 1 - \frac{I_{4y}}{I_2}\\
-        J_z &= 2 + \frac{I_4}{I_2}
+        \mathcal J_x &= 1 - \frac{I_{4x}}{I_2}\\
+        \mathcal J_y &= 1 - \frac{I_{4y}}{I_2}\\
+        \mathcal J_\zeta &= 2 + \frac{I_4}{I_2}
     \end{align}
     which satisfy Robinson's theorem:
     \begin{equation}
-        J_x + J_y + J_z = 4
+        \mathcal J_x + \mathcal J_y + \mathcal J_\zeta = 4
     \end{equation}
 
     \item Longitudinal damping rate in [s$^{-1}$]:
     \begin{equation}
-        \alpha_\epsilon = \frac{c r_0 \gamma^3}{3 C_0} (2I_2 + I_4)
+        \Gamma_\zeta = \frac{c r_0 \gamma^3}{3 C_0} (2I_2 + I_4)
     \end{equation}
 
     \item Transverse damping rates in [s$^{-1}$]:
     \begin{align}
-        \alpha_x &= \frac{c r_0 \gamma^3}{3C_0} (I_2 - I_{4x})\\
-        \alpha_y &= \frac{c r_0 \gamma^3}{3C_0} (I_2 - I_{4y})
+        \Gamma_x &= \frac{c r_0 \gamma^3}{3C_0} (I_2 - I_{4x})\\
+        \Gamma_y &= \frac{c r_0 \gamma^3}{3C_0} (I_2 - I_{4y})
     \end{align}
 
     \item Energy spread (unitless):
@@ -6614,8 +6635,8 @@ The radiation integrals can be used to compute the following quantities
 
     \item Transverse equilibrium emittances in [m rad]:
     \begin{align}
-        {\epsilon_x} &= \frac{55 \sqrt{3}}{96} \frac{\hbar \gamma^2}{m_0 c} \frac{I_{5x}}{I_2 - I_{4x}}\\
-        {\epsilon_y} &= \frac{55 \sqrt{3}}{96} \frac{\hbar \gamma^2}{m_0 c} \frac{I_{5y}}{I_2 - I_{4y}}
+        \varepsilon_x &= \frac{55 \sqrt{3}}{96} \frac{\hbar \gamma^2}{m_0 c} \frac{I_{5x}}{I_2 - I_{4x}}\\
+        \varepsilon_y &= \frac{55 \sqrt{3}}{96} \frac{\hbar \gamma^2}{m_0 c} \frac{I_{5y}}{I_2 - I_{4y}}
     \end{align}
 
 
@@ -6625,22 +6646,22 @@ The radiation integrals can be used to compute the following quantities
 \subsubsection{Energy Loss and Second Radiation Integral}
 \label{sec:enelossandi2}
 
-From the instantaneous radiated power,
+In the ultrarelativistic limit the instantaneous radiated power is
 
 \begin{equation}
-    P_s = \frac{2}{3}\frac{c^3 r_0 Q^2 E^2 B^2}{(m_0 c^2)^3} = \frac{2}{3} c r_0 E \gamma^3 |h|^2
+    P_{\mathrm{s}} = \frac{2}{3}\frac{c^3 r_0 Q^2 E^2 B^2}{(m_0 c^2)^3} = \frac{2}{3} c r_0 E \gamma^3 |h|^2
     \label{eq:instpower}
 \end{equation}
 
 The energy loss per turn is obtained by integration around one turn.
 \begin{equation}
-U_s = \int P_s(t) \ \dee t \approx \frac{1}{c} \oint P_s(s') \ \dee s'
+U_{\mathrm{s}} = \int P_{\mathrm{s}}(t) \ \dee t \approx \frac{1}{c} \oint P_{\mathrm{s}}(s') \ \dee s'
 = \frac{2}{3} r_0 E \gamma^3 \oint |h|^2 \ \dee s'
 \end{equation}
 We can assume $(h_{0x}x + h_{0y}y) \ll 1$, obtaining:
 \begin{equation}
 \label{eq:enelossturn}
-U_s =\frac{2}{3} r_0 E \gamma^3 I_{2}
+U_{\mathrm{s}} =\frac{2}{3} r_0 E \gamma^3 I_{2}
 \end{equation}
 where we have defined the second radiation integral:
 \begin{equation}
@@ -6652,19 +6673,19 @@ I_2     = \oint |h|^2 \ \dee s
 
 Following Hofmann's analysis, the longitudinal damping rate can be written as \cite{hofmann_2004}:
 \begin{equation}
-    \alpha_\epsilon = \frac{1}{2} \frac{1}{T_\text{rev}} \totder{U_s}{E}
+    \Gamma_\zeta = \frac{1}{2} \frac{1}{T_0} \totder{U_{\mathrm{s}}}{E}
     \label{eq:alphadamp}
 \end{equation}
 
 We calculate:
 \begin{equation}
-    \totder{U_s}{E} = \frac{1}{c} \totder{}{E} \oint P_s(s') \ \dee s' = \frac{1}{c} \totder{}{E} \oint P_s \ (1 + h_{0x}x(E) + h_{0y}y(E))\ \dee s
+    \totder{U_{\mathrm{s}}}{E} = \frac{1}{c} \totder{}{E} \oint P_{\mathrm{s}}(s') \ \dee s' = \frac{1}{c} \totder{}{E} \oint P_{\mathrm{s}} \ (1 + h_{0x}x(E) + h_{0y}y(E))\ \dee s
     \label{eq:dUdEoint}
 \end{equation}
 
 Using the dispersion to express $x(E)$ and $y(E)$:
 \begin{equation}
-    \totder{U_s}{E} = \totder{}{E} \frac{1}{c} \oint P_s \ (1 + h_{0x}D_x \delta + h_{0y} D_y \delta)\ \dee s
+    \totder{U_{\mathrm{s}}}{E} = \totder{}{E} \frac{1}{c} \oint P_{\mathrm{s}} \ (1 + h_{0x}D_x \delta + h_{0y} D_y \delta)\ \dee s
 \end{equation}
 
 The derivative w.r.t. $E$ is related to the derivative w.r.t. $\delta$ by:
@@ -6675,16 +6696,16 @@ The derivative w.r.t. $E$ is related to the derivative w.r.t. $\delta$ by:
 
 Writing out the derivative then gives:
 \begin{align}
-    \totder{U_s}{E} &= \frac{1}{c} \oint \totder{P_s}{E} (1 + h_{0x}D_x \delta + h_{0y} D_y \delta) + \frac{P_s}{E_0} \totder{}{\delta}(1 + h_{0x}D_x \delta + h_{0y} D_y \delta)\ \dee s \notag \\
-                    &= \frac{1}{c} \oint \totder{P_s}{E} (1 + h_{0x}D_x \delta + h_{0y} D_y \delta) + \frac{P_s}{E_0} (h_{0x}D_x + h_{0y} D_y)\ \dee s
+    \totder{U_{\mathrm{s}}}{E} &= \frac{1}{c} \oint \totder{P_{\mathrm{s}}}{E} (1 + h_{0x}D_x \delta + h_{0y} D_y \delta) + \frac{P_{\mathrm{s}}}{E_0} \totder{}{\delta}(1 + h_{0x}D_x \delta + h_{0y} D_y \delta)\ \dee s \notag \\
+                    &= \frac{1}{c} \oint \totder{P_{\mathrm{s}}}{E} (1 + h_{0x}D_x \delta + h_{0y} D_y \delta) + \frac{P_{\mathrm{s}}}{E_0} (h_{0x}D_x + h_{0y} D_y)\ \dee s
 \end{align}
 
-The derivative of $P_s$ w.r.t. $E$ can be rewritten as:
+The derivative of $P_{\mathrm{s}}$ w.r.t. $E$ can be rewritten as:
 \begin{equation}
-    \totder{P_s}{E} = 2 P_s \left[ \frac{1}{E} + \frac{1}{B} \left( \partder{B}{x} \totder{x}{E} + \partder{B}{y} \totder{y}{E} \right) \right]
+    \totder{P_{\mathrm{s}}}{E} = 2 P_{\mathrm{s}} \left[ \frac{1}{E} + \frac{1}{B} \left( \partder{B}{x} \totder{x}{E} + \partder{B}{y} \totder{y}{E} \right) \right]
 \end{equation}
 
-The derivatives of the positions w.r.t. $E$ are related to the dispersions through Eq.\,\ref{eq:ddEtodddelta}
+Using Eq.~\eqref{eq:ddEtodddelta} we express the derivatives in terms of the dispersions,
 \begin{align}
     \totder{x}{E} &= \frac{1}{E_0} \totder{x}{\delta} = \frac{1}{E_0} D_x\\
     \totder{y}{E} &= \frac{1}{E_0} \totder{y}{\delta} = \frac{1}{E_0} D_y
@@ -6697,39 +6718,39 @@ Using the fact that $B = \sqrt{B_x^2 + B_y^2}$, the derivatives of $B$ w.r.t. $x
 \end{align}
 The magnetic field gradients are defined as:
 \begin{align}
-    &\partder{B_y}{x} = \partder{B_x}{y}  = G       = \frac{\gamma_0 m_0 c}{Q_0} k_1\\
-    &\partder{B_x}{x} = -\partder{B_y}{y} = \bar{G} = \frac{\gamma_0 m_0 c}{Q_0} \bar{K}_1
+    &\partder{B_y}{x} = \partder{B_x}{y}  = G       = \frac{\gamma_0 m_0 c}{q_0} k_1\\
+    &\partder{B_x}{x} = -\partder{B_y}{y} = \bar{G} = \frac{\gamma_0 m_0 c}{q_0} \bar{K}_1
 \end{align}
 
 Here, $k_1$ is the normalized normal quadrupole strength and $\bar{K}_1$ is the normalized skew quadrupole strength, both in units of $1/m^2$. In the following we neglect the skew quadrupole component and we assume that for the closed orbit $\gamma\simeq\gamma_0$, obtaining:
 \begin{equation}
-    \totder{P_s}{E} = 2 P_s \left[ \frac{1}{E} + \frac{1}{E_0} \frac{\gamma m_0 c}{Q_0} \frac{k_1}{B^2} \left( B_y D_x + B_x D_y \right) \right]
+    \totder{P_{\mathrm{s}}}{E} = 2 P_{\mathrm{s}} \left[ \frac{1}{E} + \frac{1}{E_0} \frac{\gamma m_0 c}{q_0} \frac{k_1}{B^2} \left( B_y D_x + B_x D_y \right) \right]
 \end{equation}
 
 The curvatures in Eqs.\,\eqref{eq:curvx}, \eqref{eq:curvy} and \eqref{eq:btocurv} can be substituted, which gives:
 \begin{equation}
-    \totder{P_s}{E}
-    %= 2 P_s \left[ \frac{1}{E} + \frac{1}{E_0}\frac{\gamma m_0 c}{Q} \frac{Q^2}{(\gamma m_0 c)^2} \frac{k_1}{h^2} \frac{\gamma m_0 c}{Q} \left( h_x D_x - h_y D_y \right) \right]
-    = 2 \frac{P_s}{E} \left[ \frac{1}{E} + \frac{1}{E_0} \frac{k_1}{h^2} \left( h_x D_x - h_y D_y \right) \right]
+    \totder{P_{\mathrm{s}}}{E}
+    %= 2 P_{\mathrm{s}} \left[ \frac{1}{E} + \frac{1}{E_0}\frac{\gamma m_0 c}{Q} \frac{Q^2}{(\gamma m_0 c)^2} \frac{k_1}{h^2} \frac{\gamma m_0 c}{Q} \left( h_x D_x - h_y D_y \right) \right]
+    = 2 P_{\mathrm{s}} \left[ \frac{1}{E} + \frac{1}{E_0} \frac{k_1}{h^2} \left( h_x D_x - h_y D_y \right) \right]
     \label{eq:dPdE}
 \end{equation}
 
 Substituting Eq.\,\eqref{eq:instpower} gives:
 \begin{equation}
-    \totder{P_s}{E}
+    \totder{P_{\mathrm{s}}}{E}
     % = \frac{4}{3} c r_0 E \gamma^3 |h|^2 \left[ \frac{1}{E} + \frac{1}{E_0} \frac{k_1}{h^2} \left( h_x D_x - h_y D_y \right) \right]
     = \frac{4}{3} c r_0 E \gamma^3  \left[ \frac{|h|^2}{E} + \frac{1}{E_0} k_1 \left( h_x D_x - h_y D_y \right) \right]
 \end{equation}
 
 Substituting this expression back in Eq.\,\eqref{eq:dUdEoint} gives:
 \begin{align}
-    \totder{U_s}{E} = \frac{2}{3} \frac{c r_0 E \gamma^3}{c} \oint \bigg[ &2\frac{|h|^2}{E}(1 + h_{0x}x + h_{0y}y) +
+    \totder{U_{\mathrm{s}}}{E} = \frac{2}{3} \frac{c r_0 E \gamma^3}{c} \oint \bigg[ &2\frac{|h|^2}{E}(1 + h_{0x}x + h_{0y}y) +
     2\frac{k_1}{E_0} \left( h_x D_x - h_y D_y \right)(1 + h_{0x}x + h_{0y}y) \notag\\ &+ \frac{|h|^2}{E_0} (h_{0x}D_x + h_{0y} D_y)\bigg] \ \dee s
 \end{align}
 
 The first term can be identified as $I_2$; again we assume that $h_{0x}x + h_{0y}y \ll 1$ and, as stated above, on the closed orbit we assume $E/E_0 \approx 1$. Hence, we can write:
 \begin{align}
-    \totder{U_s}{E} = &\frac{2}{3} r_0 \gamma^3 \bigg[2I_2
+    \totder{U_{\mathrm{s}}}{E} = &\frac{2}{3} r_0 \gamma^3 \bigg[2I_2
     + \oint \bigg[2k_1 \left( h_x D_x - h_y D_y \right) + |h|^2 (h_{0x}D_x + h_{0y} D_y)\bigg] \ \dee s \bigg]
 \end{align}
 
@@ -6739,13 +6760,13 @@ The last integral is identified as the fourth radiation integral, $I_4$, given b
 \end{equation}
 Hence we can write:
 \begin{align}
-    \totder{U_s}{E} = &\frac{2}{3} r_0 \gamma^3 (2I_2 + I_4 )
+    \totder{U_{\mathrm{s}}}{E} = &\frac{2}{3} r_0 \gamma^3 (2I_2 + I_4 )
 \end{align}
 
-The longitudinal damping rate is obtained by substituting this expression in Eq.\,\eqref{eq:alphadamp}:
+Substitution in Eq.~\eqref{eq:alphadamp} gives the longitudinal damping rate,
 \begin{equation}
-    \alpha_\epsilon =
-      \frac{1}{3} \frac{r_0 \gamma^3}{T_\text{rev}} (2I_2 + I_4 )
+    \Gamma_\zeta =
+      \frac{1}{3} \frac{r_0 \gamma^3}{T_0} (2I_2 + I_4 )
     \label{eq:alphadampfinal}
 \end{equation}
 
@@ -6753,23 +6774,19 @@ The longitudinal damping rate is obtained by substituting this expression in Eq.
 \subsubsection{Energy Spread and Third Radiation Integral}
 \label{sec:enespreadandi3}
 
-From Hofmann, the variance in the amplitude of a damped oscillator that is excited by a short pulse $a\delta(t)$ is given by \cite{hofmann_2004}:
+For a damped oscillator subject to independent impulses of amplitude
+$a$ at a mean rate $\nu$, the mean square displacement is
+$\mean{x^2}=\nu\mean{a^2}/(4\Gamma)$, where $\Gamma$ is the amplitude
+damping rate~\cite{hofmann_2004}. For synchrotron motion the displacement
+is the energy deviation $\Delta E$ from the closed orbit. We identify
+$\nu=\dot{n}_{\mathrm{s}}$, $a=-E_\gamma$ and $\Gamma=\Gamma_\zeta$.
+The local expression to be averaged around the ring is then
 \begin{equation}
-    \mean{x^2} = \frac{\dot{n} \mean{a^2}}{4\alpha}
-\end{equation}
-
-Here, $x$ is the deflection of the oscillator, $\dot{n}$ is the average rate at which excitation occurs, $a$ is the amplitude of the excitation and $\alpha$ is the damping rate of the oscillator. For quantum excitation of the longitudinal emittance, we identify $x$ as the RMS energy $\dee E$, $\dot{n}$ as the average rate of photon emission, $a$ as the photon energy and $\alpha$ as $\alpha_\epsilon$, the longitudinal damping rate. The normalized variance is then:
-\begin{equation}
-    \frac{\mean{\dee E^2}}{E_0^2} = \frac{\dot{n} \mean{E_\gamma^2}}{4 \alpha_\epsilon E_0^2}
+    \frac{\mean{(\Delta E)^2}}{E_0^2}
+    = \frac{\dot{n}_{\mathrm{s}}\mean{E_\gamma^2}}{4\Gamma_\zeta E_0^2}.
     \label{eq:notreallycampbell}
 \end{equation}
-
-Here $\dot{n}$ denotes the photon emission rate $\dot{n}_{\mathrm{s}}$
-of Eq.~\eqref{eq:sr_photon_rate},
-\begin{equation}
-    \dot{n} = \frac{60 \sqrt{3}}{72} \frac{r_0 c Q B}{\hbar}
-\end{equation}
-
+We use the photon emission rate from Eq.~\eqref{eq:sr_photon_rate}.
 For $\beta\simeq 1$, the second moment of the photon energy from
 Eq.~\eqref{eq:sr_photon_second_moment} becomes
 \begin{equation}
@@ -6778,24 +6795,24 @@ Eq.~\eqref{eq:sr_photon_second_moment} becomes
 and the longitudinal damping rate is given by Eq.\,\eqref{eq:alphadampfinal}.
 Combining all these terms leads to
 \begin{equation}
-    \frac{\mean{\dee E^2}}{E_0^2} = \frac{60 \sqrt{3}}{72} \frac{11}{12} \frac{3}{4} \frac{r_0 c Q B}{\hbar} \frac{Q^2\hbar^2 \gamma^4 B^2}{m_0^2 E_0^2} \frac{C_0}{c r_0 \gamma^3} \frac{1}{2I_2 + I_4}
+    \frac{\mean{(\Delta E)^2}}{E_0^2} = \frac{60 \sqrt{3}}{72} \frac{11}{12} \frac{3}{4} \frac{r_0 c Q B}{\hbar} \frac{Q^2\hbar^2 \gamma^4 B^2}{m_0^2 E_0^2} \frac{C_0}{c r_0 \gamma^3} \frac{1}{2I_2 + I_4}
 \end{equation}
 
 This simplifies to
 \begin{equation}
-    \frac{\mean{\dee E^2}}{E_0^2} = \frac{55 \sqrt{3}}{96} \frac{Q^3 \hbar \gamma B^3 C_0}{m_0^2 E_0^2} \frac{1}{2I_2 + I_4}
+    \frac{\mean{(\Delta E)^2}}{E_0^2} = \frac{55 \sqrt{3}}{96} \frac{Q^3 \hbar \gamma B^3 C_0}{m_0^2 E_0^2} \frac{1}{2I_2 + I_4}
 \end{equation}
 
 The curvature $h$ can be substituted for $B$, which gives
 \begin{equation}
-    \frac{\mean{\dee E^2}}{E_0^2} = \frac{55 \sqrt{3}}{96}
+    \frac{\mean{(\Delta E)^2}}{E_0^2} = \frac{55 \sqrt{3}}{96}
     \frac{\hbar m_0 \gamma^4 c^3 C_0}{E_0^2} \frac{h^3}{2I_2 + I_4}
     \label{eq:meanenergydeviation}
 \end{equation}
 
 Now averaging over the entire circumference of the ring gives
 \begin{equation}
-    \mean{\frac{\mean{\dee E^2}}{E_0^2}}_\text{ring} = \frac{55 \sqrt{3}}{96} \frac{\hbar \gamma^2 C_0}{m_0 c} \frac{\frac{1}{C_0}\oint h^3 \ \dee s'}{2I_2 + I_4} = \frac{55 \sqrt{3}}{96} \frac{\hbar \gamma^2}{m_0 c} \frac{\oint h^3 \ \dee s'}{2I_2 + I_4}
+    \mean{\frac{\mean{(\Delta E)^2}}{E_0^2}}_\text{ring} = \frac{55 \sqrt{3}}{96} \frac{\hbar \gamma^2 C_0}{m_0 c} \frac{\frac{1}{C_0}\oint h^3 \ \dee s'}{2I_2 + I_4} = \frac{55 \sqrt{3}}{96} \frac{\hbar \gamma^2}{m_0 c} \frac{\oint h^3 \ \dee s'}{2I_2 + I_4}
 \end{equation}
 
 The integral in the numerator can be defined as
@@ -6805,17 +6822,20 @@ The integral in the numerator can be defined as
 
 This is the third radiation integral. This way, the energy spread becomes
 \begin{equation}
-\mean{\frac{\mean{\dee E^2}}{E_0^2}}_\text{ring} = \frac{55 \sqrt{3}}{96} \frac{\hbar \gamma^2}{m_0 c} \frac{I_3}{2I_2 + I_4}
+\mean{\frac{\mean{(\Delta E)^2}}{E_0^2}}_\text{ring} = \frac{55 \sqrt{3}}{96} \frac{\hbar \gamma^2}{m_0 c} \frac{I_3}{2I_2 + I_4}
 \end{equation}
 
 \subsubsection{Transverse Damping Rates}
 \label{sec:transversedamping}
 
-The derivation in this section is valid for either $x$ or $y$. To this end, $u$ will be used as a substitute for either $x$ or $y$. The goal is to find the rate at which the transverse emittance, $\epsilon_u$, decreases. The emittance is given by
+For either transverse plane $u=x,y$ we follow the squared betatron
+amplitude $A_u^2$ of a particle. In the uncoupled approximation,
 \begin{equation}
-    \epsilon_u = \gamma_u u_\beta^2 + 2 \alpha_u u_\beta u_\beta' + \beta_u u_\beta'^2
+    A_u^2=2J_u=\gamma_u u_\beta^2+2\alpha_u u_\beta u_\beta'
+              +\beta_u u_\beta'^2 .
     \label{eq:emittanceu}
 \end{equation}
+The beam emittance is $\varepsilon_u=\mean{J_u}=\mean{A_u^2}/2$.
 
 Here, the subscript $\beta$ indicates the betatron component of the coordinate value. The total coordinates, $u$ and $u'$, are a combination of the betatron and the energy deviation $\delta$ parts, that is
 \begin{align}
@@ -6823,153 +6843,141 @@ Here, the subscript $\beta$ indicates the betatron component of the coordinate v
     u' &= u_\beta' + u_\delta'
 \end{align}
 
-When a photon is emitted, the coordinate does not change. This means that
+During a radiation kick the position stays fixed. We denote the mean
+energy radiated in a short step by $\dee U$, so that $\dee E=-\dee U$.
+The change in position satisfies
 \begin{equation}
     \dee u = \dee u_\beta + \dee u_\delta = 0
 \end{equation}
 
 The change in position due to an energy deviation is related to the dispersion through
 \begin{equation}
-    \dee u_\delta = D_u \dee \delta = D_u \frac{\dee E}{E_0} = - D_u \frac{\dee E_\gamma}{E_0}
+    \dee u_\delta = D_u \dee \delta = D_u \frac{\dee E}{E_0} = - D_u \frac{\dee U}{E_0}
 \end{equation}
 
 Therefore
 \begin{equation}
-    \dee u_\beta = - \dee u_\delta = D_u \frac{\dee E_\gamma}{E_0}
+    \dee u_\beta = - \dee u_\delta = D_u \frac{\dee U}{E_0}
     \label{eq:deeubeta}
 \end{equation}
 
-where $\dee E_\gamma$ is the energy of the emitted photon. The angle is allowed to change due to the photon emission, that is
+The collinear recoil leaves the direction of motion unchanged, but
+reduces the transverse momentum. In this damping calculation we use
+$u_\beta'$ for the betatron component of the normalized transverse
+momentum, which coincides with the betatron slope for an on-momentum
+particle in the paraxial approximation. For a particle initially on
+momentum the change in $p_u$ is $-u_\beta'\,\dee U/E_0$. Subtracting
+the dispersive contribution $D_u'\,\dee\delta$ gives~\cite{hofmann_2004}
 \begin{equation}
-    \dee u' = \dee u_\beta' + \dee u_\delta'
-\end{equation}
-
-We want to express $\dee u'$ in terms of the photon energy. To this end, assume that the particle before photon emission is on-momentum, such that
-\begin{equation}
-    u_1' = u_\beta'
-\end{equation}
-
-% The photons are, with good approximation, emitted in the direction of motion of the particle. The momentum after the emission is:
-% \begin{equation}
-%     p_{u2} = p_{u1} - \frac{\dee E_\gamma}{E_0}u'_1
-%            = u'_{1\beta} - \frac{\dee E_\gamma}{E_0}u'_{1\beta}
-% \end{equation}
-% where we have used the fact that $\delta_1 = 0 \Rightarrow p_{u1} = u_1' = u'_{1\beta}$.
-
-% The cavity will restore the energy of the particle, acting only on the longitudinal component of the momentum. Hence $\delta_2 = 0$ while $p_{u2}$ is not affected by the cavity.
-% Hence we obtain:
-% \begin{equation}
-%     u_2' = \frac{p_{u2}}{1+\delta_2} = u_{1 \beta}' \left( 1 - \frac{\dee E_\gamma}{E_0} \right)
-% \end{equation}
-
-% This can also be written as
-% \begin{equation}
-%     u_{2 \beta}' + u_{2 \delta}' = u_{2 \beta}' + D_u' \delta_2 = u_{2 \beta}' - D_u' \frac{\dee E_\gamma}{E_0} = u_{1 \beta}' \left( 1 - \frac{\dee E_\gamma}{E_0} \right)
-% \end{equation}
-
-% Finally, this can be written as
-Following Hofmann we can write \cite{hofmann_2004}:
-\begin{equation}
-    u_{2\beta}' - u_{1\beta}' = \dee u_\beta = - \left( u_{1\beta}' - D' \right) \frac{\dee E_\gamma}{E_0}
+    \dee u_\beta' = - (u_\beta'-D_u')\frac{\dee U}{E_0}.
     \label{eq:deeubetaprime}
 \end{equation}
 
-Note that the emittance only depends on $u_\beta$ and $u_\beta'$. The change in emittance is:
+Differentiating Eq.~\eqref{eq:emittanceu} gives
 \begin{equation}
-    \dee \epsilon_u = 2 \left( \gamma_u u_\beta\ \dee u_\beta + \alpha_u (u_\beta\ \dee u_\beta' + u_\beta'\ \dee u_\beta) + \gamma_u u_\beta'\ \dee u_\beta' \right)
+    \dee(A_u^2) = 2 \left( \gamma_u u_\beta\ \dee u_\beta + \alpha_u (u_\beta\ \dee u_\beta' + u_\beta'\ \dee u_\beta) + \beta_u u_\beta'\ \dee u_\beta' \right)
 \end{equation}
 
-Substituting Equations \eqref{eq:deeubeta} and \eqref{eq:deeubetaprime} gives
-
+Substituting Eqs.~\eqref{eq:deeubeta} and~\eqref{eq:deeubetaprime} gives
 \begin{align}
-    \dee \epsilon_u &= 2 \left[ \gamma_u u_\beta\ D_u \frac{\dee E_\gamma}{E_0} + \alpha_u \left(- u_\beta\ \left( u_\beta' - D' \right) \frac{\dee E_\gamma}{E_0} + u_\beta'\ D_u \frac{\dee E_\gamma}{E_0} \right) - \beta_u u_\beta'\ \left( u_\beta' - D' \right) \frac{\dee E_\gamma}{E_0} \right]\\
-                    &= -2 \frac{\dee E_\gamma}{E_0} \left[ \left( \alpha_u u_\beta u_\beta' + \beta_u u_\beta'^2 \right)  - \left( \gamma_u D_u u_\beta + \alpha_x (D_u u_\beta' + D_u' u_\beta) + \beta_u D_u' u_\beta' \right)\right]
-    \label{eq:changeinemittance}
+\dee(A_u^2)
+&=2\frac{\dee U}{E_0}\left[
+  (\gamma_u u_\beta+\alpha_u u_\beta')D_u
+  -(\alpha_u u_\beta+\beta_u u_\beta')(u_\beta'-D_u')\right]\notag\\
+&=-2\frac{\dee U}{E_0}\big[
+  \alpha_u u_\beta u_\beta'+\beta_u u_\beta'^2
+  -(\gamma_u D_u+\alpha_u D_u')u_\beta
+  -(\alpha_u D_u+\beta_u D_u')u_\beta'\big].
+\label{eq:changeinemittance}
 \end{align}
 
-% The goal is to integrate this expression around the ring. To this end, an expression for $\dee E_\gamma$ is needed. This can be found by using $P_{s'}$, the power radiated by an off-orbit particle. This power can be expressed as
-The instantaneous power radiated by a particle undergoing betatron oscillations can be expressed as:
+To write the two planes together, let $k_{1x}=k_1$ and $k_{1y}=-k_1$,
+as in the definitions of $I_{4x}$ and $I_{4y}$. The instantaneous power
+radiated by a particle undergoing betatron oscillations is
 \begin{equation}
-    P_{s'} = P_s + \totder{P_s}{u} u_\beta
+    P_{\mathrm{s}}' = P_{\mathrm{s}} + \totder{P_{\mathrm{s}}}{u} u_\beta
 \end{equation}
 
 Using the chain rule for the derivative gives:
 \begin{equation}
-    \totder{P_s}{u} = \totder{P_s}{B} \totder{B}{u} = 2\frac{P_s}{B} \left( \totder{B}{B_w} \partder{B_w}{u} + \totder{B}{B_u} \partder{B_u}{u} \right) = 2 \frac{P_s}{B^2} \left( B_w \partder{B_w}{u} + B_u \partder{B_u}{u} \right)
+    \totder{P_{\mathrm{s}}}{u} = \totder{P_{\mathrm{s}}}{B} \totder{B}{u} = 2\frac{P_{\mathrm{s}}}{B} \left( \totder{B}{B_w} \partder{B_w}{u} + \totder{B}{B_u} \partder{B_u}{u} \right) = 2 \frac{P_{\mathrm{s}}}{B^2} \left( B_w \partder{B_w}{u} + B_u \partder{B_u}{u} \right)
 \end{equation}
 
 Here, $w$ denotes the component other than $u$. That is, if $u$ is chosen to be $x$, then $w = y$ and vice versa. As has been done in Section \ref{sec:longdampandi4}, $\partder{B_u}{u}$ represents the skew quadrupole gradients, whereas $\partder{B_w}{u}$ represents the normal quadrupole gradients. The following step is similar to the derivation of Eq.\,\ref{eq:dPdE}, which results in
 \begin{equation}
-    \totder{P_s}{u} = 2 \frac{P_s}{B^2} B_w \partder{B_w}{u} = 2 P_s \frac{h_u}{h^2} k_1
+    \totder{P_{\mathrm{s}}}{u} = 2 \frac{P_{\mathrm{s}}}{B^2} B_w \partder{B_w}{u} = 2 P_{\mathrm{s}} \frac{h_u}{h^2} k_{1u}
 \end{equation}
 
 The radiated power then becomes
 \begin{equation}
-    P_{s'} = P_s \left[ 1 + 2 \frac{h_u}{h^2} k_1 u_\beta \right]
+    P_{\mathrm{s}}' = P_{\mathrm{s}} \left[ 1 + 2 \frac{h_u}{h^2} k_{1u} u_\beta \right]
 \end{equation}
 
-The energy radiated in a time interval $\dee s' / c$ is then given by
+The mean energy radiated in a time interval $\dee s' / c$ is then given by
 \begin{align}
-    \dee E_\gamma = P_{s'} \frac{\dee s'}{c} &= \frac{P_s}{c} \left[ 1 + 2 \frac{h_u}{h^2} k_1 u_\beta \right]\ \dee s' \notag\\
-                                             &= \frac{P_s}{c} \left[ 1 + 2 \frac{h_u}{h^2} k_1 u_\beta \right]\ (1 + h_{0u} u_\beta)\ \dee s \notag\\
-                                             &= \frac{P_s}{c} \left[ 1 + \left( h_{0u} + 2 \frac{h_u}{h^2} k_1 \right) u_\beta \right]\ \dee s
+    \dee U = P_{\mathrm{s}}' \frac{\dee s'}{c} &= \frac{P_{\mathrm{s}}}{c} \left[ 1 + 2 \frac{h_u}{h^2} k_{1u} u_\beta \right]\ \dee s' \notag\\
+                                             &= \frac{P_{\mathrm{s}}}{c} \left[ 1 + 2 \frac{h_u}{h^2} k_{1u} u_\beta \right]\ (1 + h_{0u} u_\beta)\ \dee s \notag\\
+                                             &= \frac{P_{\mathrm{s}}}{c} \left[ 1 + \left( h_{0u} + 2 \frac{h_u}{h^2} k_{1u} \right) u_\beta \right]\ \dee s
 \end{align}
 
-Here, only the $u$-component of $h_0$ was used, because we study betatron oscillations only in the selected plane. Furthermore, terms of second order in $u_\beta$ were neglected. This result can be substituted back in Eq.\,\ref{eq:changeinemittance}, which gives
+Here we have kept only terms up to first order in $u_\beta$ for the
+selected plane. Upon substitution in Eq.~\eqref{eq:changeinemittance},
+the terms odd in the betatron coordinates vanish on averaging over
+phase. The remaining terms give
 \begin{align}
-    \dee \epsilon_u = - 2 \frac{P_s}{cE_0} &\left[ 1 + \left( h_{0u} + 2 \frac{h_u}{h^2} k_1 \right) u_\beta \right]  \notag \\
-                    & \times \left[ \left( \alpha_u u_\beta u_\beta' + \beta_u u_\beta'^2 \right)  - \left( \gamma_u D_u u_\beta + \alpha_x (D_u u_\beta' + D_u' u_\beta) + \beta_u D_u' u_\beta' \right)\right] \ \dee s
+\mean{\dee(A_u^2)}
+&=-2\frac{P_{\mathrm{s}}}{cE_0}\bigg[
+ \alpha_u\mean{u_\beta u_\beta'}+\beta_u\mean{u_\beta'^2}\notag\\
+&\quad-\left(h_{0u}+2\frac{h_u}{h^2}k_{1u}\right)\notag\\
+&\qquad\times\left((\gamma_u D_u+\alpha_u D_u')\mean{u_\beta^2}
+ +(\alpha_u D_u+\beta_u D_u')\mean{u_\beta u_\beta'}\right)
+ \bigg]\dee s .
 \end{align}
 
-Using the same reasoning as before, the odd terms average to zero. This means only the even terms need to be kept. This results in
+Averaging over betatron phase at fixed $A_u$ gives
 \begin{align}
-    \dee \epsilon_u = - 2 \frac{P_s}{cE_0} &\bigg[ \left( \alpha_u u_\beta u_\beta' + \beta_u u_\beta'^2 \right) \notag\\
-    &- \left( h_{0u} + 2 \frac{h_u}{h^2} k_1 \right) \left( \gamma_u D_u u_\beta^2 + \alpha_x (D_u u_\beta u_\beta' + D_u' u_\beta^2) + \beta_u D_u' u_\beta u_\beta' \right) \bigg]\ \dee s
+    \mean{u_\beta^2}        &=   \frac{1}{2} A_u^2 \beta_u\\
+    \mean{u_\beta u_\beta'} &= - \frac{1}{2} A_u^2 \alpha_u\\
+    \mean{u_\beta'^2}       &=   \frac{1}{2} A_u^2 \gamma_u
 \end{align}
 
-The averages of the squared terms are
+Substituting these averages and collecting the coefficients of $D_u$
+and $D_u'$ gives
 \begin{align}
-    \mean{u_\beta^2}        &=   \frac{1}{2} \epsilon_u \beta_u\\
-    \mean{u_\beta u_\beta'} &= - \frac{1}{2} \epsilon_u \alpha_u\\
-    \mean{u_\beta'^2}       &=   \frac{1}{2} \epsilon_u \gamma_u
+\mean{\dee(A_u^2)}
+&=-A_u^2\frac{P_{\mathrm{s}}}{cE_0}\bigg[\beta_u\gamma_u-\alpha_u^2
+ \notag\\
+&\quad-\left(h_{0u}+2\frac{h_u}{h^2}k_{1u}\right)
+ \left((\beta_u\gamma_u-\alpha_u^2)D_u
+ +(\beta_u\alpha_u-\alpha_u\beta_u)D_u'\right)\bigg]\dee s .
 \end{align}
-
-Substituting these averages gives
-\begin{align}
-    \dee \epsilon_u = - 2 \frac{P_s}{cE_0} &\bigg[ \left( - \frac{1}{2} \alpha_u^2 \epsilon_u + \frac{1}{2} \beta_u \gamma_u \epsilon_u \right) \notag \\
-    &- \left( h_{0u} + 2 \frac{h_u}{h^2} k_1 \right) \left( \frac{1}{2} \gamma_u \beta_u \epsilon_u D_u  + \alpha_x \left(-\frac{1}{2} \alpha_u \epsilon_u D_u + \frac{1}{2} \beta_u \epsilon_u D_u' \right) - \frac{1}{2} \alpha_u \beta_u \epsilon_u D_u' \right) \bigg]\ \dee s
-\end{align}
-
-Note that $\beta_u \gamma_u - \alpha_u^2 = 1$ and that the cross terms between $\alpha_u\beta_u$ cancel. This way, the expression simplifies to
-\begin{align}
-    \dee \epsilon_u = - \epsilon_u \frac{P_s}{E_0} \bigg[ 1 - \left( h_{0u} + 2 \frac{h_u}{h^2} k_1 \right) D_u \bigg]\ \dee s
-\end{align}
-
-To arrive at the change in emittance per unit time, we divide by $T_\text{rev}$
-% \begin{align}
-%     \frac{\dee \epsilon_u}{T_\text{rev}} = - \epsilon_u \oint \frac{P_s}{cE_0 T_\text{rev}} \bigg[ 1 - \left( 1 + 2 \frac{h_u}{h^2} k_1 \right) D_u \bigg]\ \dee s
-% \end{align}
-%
-% If $\dee \epsilon_u$ is small over one revolution, this can be approximated by
-%
+The terms in $D_u'$ cancel. Using $\beta_u\gamma_u-\alpha_u^2=1$
+we obtain
 \begin{equation}
-    \frac{\dee \epsilon_u}{dt} = - \epsilon_u \oint \frac{P_s}{C_0 E_0} \bigg[ 1 - \left( h_{0u} + 2 \frac{h_u}{h^2} k_1 \right) D_u \bigg]\ \dee s
+\mean{\dee(A_u^2)}=-A_u^2\frac{P_{\mathrm{s}}}{cE_0}
+ \left[1-\left(h_{0u}+2\frac{h_u}{h^2}k_{1u}\right)D_u\right]\dee s .
+\end{equation}
+
+We integrate over one turn and divide by $T_0\simeq C_0/c$ to obtain
+the evolution of the slowly varying squared amplitude,
+\begin{equation}
+    \frac{\dee(A_u^2)}{\dee t} = - A_u^2 \oint \frac{P_{\mathrm{s}}}{C_0 E_0} \bigg[ 1 - \left( h_{0u} + 2 \frac{h_u}{h^2} k_{1u} \right) D_u \bigg]\ \dee s
 \end{equation}
 
 Finally, Eq.\,\ref{eq:instpower} may be substituted, which results in
 \begin{equation}
-    \frac{\dee \epsilon_u}{dt} = - \epsilon_u \frac{2}{3} \frac{c r_0 \gamma^3}{C_0} \oint \bigg[ h^2 - \left( h^2 h_{0u} + 2 h_u k_1 \right) D_u \bigg]\ \dee s
+    \frac{\dee(A_u^2)}{\dee t} = - A_u^2 \frac{2}{3} \frac{c r_0 \gamma^3}{C_0} \oint \bigg[ h^2 - \left( h^2 h_{0u} + 2 h_u k_{1u} \right) D_u \bigg]\ \dee s
 \end{equation}
 
 Here, the second radiation integral is identified. Furthermore, the $u$-component of the fourth radiation integral is found to be
 \begin{equation}
-    I_{4u} = \oint \left( h^2 h_{0u} + 2 h_u k_1 \right) D_u\ \dee s
+    I_{4u} = \oint \left( h^2 h_{0u} + 2 h_u k_{1u} \right) D_u\ \dee s
 \end{equation}
 
 Thus,
 
 \begin{equation}
-    \frac{\dee \epsilon_u}{dt} = - \epsilon_u \frac{2}{3} \frac{c r_0 \gamma^3}{C_0} (I_2 - I_{4u})
+    \frac{\dee(A_u^2)}{\dee t} = - A_u^2 \frac{2}{3} \frac{c r_0 \gamma^3}{C_0} (I_2 - I_{4u})
 \end{equation}
 
 This is a first-order ODE, with a damping rate given by
@@ -6978,79 +6986,63 @@ This is a first-order ODE, with a damping rate given by
     \frac{2}{3} \frac{c r_0 \gamma^3}{C_0} (I_2 - I_{4u})
 \end{equation}
 
-Since the betatron amplitude is proportional to $\sqrt{\epsilon_u}$, the 2 in the numerator disappears. This leads to the damping constant
+The amplitude $A_u$ decays at half the rate of $A_u^2$, giving
 
 \begin{equation}
-    \alpha_u = \frac{c r_0 \gamma^3}{3C_0} (I_2 - I_{4u})
+    \Gamma_u = \frac{c r_0 \gamma^3}{3C_0} (I_2 - I_{4u})
 \end{equation}
 
 \subsubsection{Transverse Equilibrium Emittances and the Fifth Radiation Integral}
 \label{sec:transverseeqemiti5}
 
-The derivation in this section is valid for either $x$ or $y$. To this end, $u$ will be used as a substitute for either $x$ or $y$. The changes in betatron position and angle when a photon is emitted, denoted by $u_\beta$ and $u_\beta'$ respectively, are given by
+For either transverse plane $u=x,y$, a photon of energy $E_\gamma$
+changes the momentum deviation by $\Delta\delta\simeq-E_\gamma/E_0$.
+In the collinear approximation the position and direction are unchanged.
+The change in the dispersive part of each coordinate is therefore
+compensated by a change in its betatron part,
 \begin{align}
-    \delta u_\beta  &= D_u  \frac{\delta E\gamma}{E_0}
+    \Delta u_\beta  &= -D_u\Delta\delta = D_u\frac{E_\gamma}{E_0},
     \label{eq:deltaubeta}\\
-    \delta u_\beta' &= D_u' \frac{\delta E\gamma}{E_0}
+    \Delta u_\beta' &= -D_u'\Delta\delta = D_u'\frac{E_\gamma}{E_0}.
     \label{eq:deltaubetaprime}
 \end{align}
-
-Here, $\delta E$ is the energy carried away by the photon. The emittance before the emission of the photon, $\epsilon_{u1}$, is given by
-\begin{equation}
-    \epsilon_{u1} = \gamma_u u_\beta^2 + 2 \alpha_u u_\beta u_\beta' + \beta_u u_\beta'^2
-\end{equation}
-
-After the emission of the photon, the emittance has increased. The resulting emittance, $\epsilon_{u2}$, is
+From Eq.~\eqref{eq:emittanceu} the action changes by
 \begin{align}
-    \epsilon_{u2}   &= \gamma_u (u_\beta + \delta u_\beta)^2 + 2 \alpha_u (u_\beta + \delta u_\beta)(u_\beta' + \delta u_\beta') + \beta_u (u_\beta' + \delta u_\beta')^2 \notag\\
-                    &= \epsilon_{u1} + 2 \left( \gamma_u u_\beta \delta u_\beta + \alpha_u (u_\beta \delta u_\beta' + u_\beta' \delta u_\beta) + \beta_u u_\beta' \delta u_\beta' \right)\notag \\
-                    &+ \gamma_u \delta u_\beta^2 + 2 \alpha_u \delta u_\beta \delta u_\beta' + \beta_u \delta u_\beta^2
+    \Delta J_u
+    &=\gamma_u u_\beta\Delta u_\beta
+      +\alpha_u(u_\beta\Delta u_\beta'+u_\beta'\Delta u_\beta)
+      +\beta_u u_\beta'\Delta u_\beta' \notag\\*
+    &\quad+\frac{1}{2}\left[\gamma_u(\Delta u_\beta)^2
+      +2\alpha_u\Delta u_\beta\Delta u_\beta'
+      +\beta_u(\Delta u_\beta')^2\right].
 \end{align}
-
-The change in the emittance is then
+The terms linear in $u_\beta$ and $u_\beta'$ vanish on averaging
+over the betatron phase. Substituting Eqs.~\eqref{eq:deltaubeta}
+and~\eqref{eq:deltaubetaprime} and averaging over the photon spectrum
+gives the mean increase in action per photon,
 \begin{align}
-    \dee \epsilon_u = \epsilon_{u2} - \epsilon_{u1} &= 2 \left( \gamma_u u_\beta \dee u_\beta + \alpha_u (u_\beta \dee u_\beta' + u_\beta' \dee u_\beta) + \beta_u u_\beta' \dee u_\beta' \right)\notag\\
-                    &+ \gamma_u \dee u_\beta^2 + 2 \alpha_u \dee u_\beta \dee u_\beta' + \beta_u \dee u_\beta'^2
+    \mean{\Delta J_u}
+    &=\frac{1}{2}\left(\gamma_u D_u^2+2\alpha_u D_u D_u'
+                        +\beta_u D_u'^2\right)
+                        \frac{\mean{E_\gamma^2}}{E_0^2}\notag\\
+    &=\frac{\curlyH_u}{2}\frac{\mean{E_\gamma^2}}{E_0^2}.
 \end{align}
-
-Equations \eqref{eq:deltaubeta} and \eqref{eq:deltaubetaprime} can now be substituted, which results in
+The mean number of photons emitted along $\dee s'$ is
+$\dot{n}_{\mathrm{s}}\,\dee s'/c$. Equating the excitation per turn
+to the damping of $\varepsilon_u=\mean{J_u}$ gives
+\begin{equation}
+    2\Gamma_u T_0\varepsilon_u
+    =\oint \mean{\Delta J_u}\,\dot{n}_{\mathrm{s}}\frac{\dee s'}{c}.
+\end{equation}
+Using $T_0\simeq C_0/c$ we obtain
 \begin{align}
-    \dee \epsilon_u &= \left( \gamma_u D_u^2 + 2 \alpha_u D_u D_u' + \beta_u D_u'^2 \right) \left( \frac{\dee E_\gamma}{E_0} \right)^2 \notag\\
-                    &+ 2 \left( \gamma_u u_\beta D_x + \alpha_u \left( u_\beta D_x' + u_\beta' D_x \right) + \beta_u u_\beta'D_x' \right) \frac{\dee E_\gamma}{E_0}
-\end{align}
-
-The terms that are linear in $u_\beta$ and $u_\beta'$ will average to zero over many photon emissions. Hence:
-\begin{equation}
-    \mean{\dee \epsilon_u} = \left( \gamma_u D_u^2 + 2 \alpha_u D_u D_u' + \beta_u D_u'^2 \right) \frac{\mean{\dee E_\gamma^2}}{E_0^2}
-\end{equation}
-
-To this end, we define $\curlyH_u$ as
-\begin{equation}
-    \curlyH_u = \gamma_u D_u^2 + 2 \alpha_u D_u D_u' + \beta_u D_u'^2
-\end{equation}
-
-Thus, the expectation of the change in emittance is
-\begin{equation}
-    \mean{\dee \epsilon_u} = \curlyH_u \frac{\mean{\dee E_\gamma^2}}{E_0^2}
-\end{equation}
-
-Now, Eq.\,\ref{eq:notreallycampbell} can be used, on the transverse coordinate\,\cite{hofmann_2004}:
-\begin{equation}
-    \mean{\dee \epsilon_u} = \curlyH_u \frac{\mean{\dee E^2}}{E_0^2}
-    = \curlyH_u \frac{\dot{n} \mean{E_\gamma^2}}{4 \alpha_u E_0^2}
-\end{equation}
-
-This gives a result very similar to Eq.\,\ref{eq:meanenergydeviation}
-\begin{equation}
-\mean{\dee \epsilon_u} = \frac{55 \sqrt{3}}{96} \frac{\hbar \gamma^2}{m_0 c} \frac{h^3 \curlyH_u}{I_2 - I_{4u}}
-\end{equation}
-
-Integrating over the entire ring gives
-\begin{align}
-    \mean{\epsilon_u} &= \frac{55 \sqrt{3}}{96} \frac{\hbar \gamma^2}{m_0 c}
-    \frac{1}{I_2 - I_{4u}}\oint h^3 \curlyH_u\ \dee s'\notag\\
-    &= \frac{55 \sqrt{3}}{96} \frac{\hbar \gamma^2}{m_0 c}
-    \frac{1}{I_2 - I_{4u}}\oint h^3 \curlyH_u\ (1 + h_{0u}u)\ \dee s
+    \varepsilon_u
+    &=\frac{1}{4\Gamma_u C_0}\oint \curlyH_u
+      \frac{\dot{n}_{\mathrm{s}}\mean{E_\gamma^2}}{E_0^2}\,\dee s'\notag\\
+    &=\frac{55\sqrt{3}}{96}\frac{\hbar\gamma^2}{m_0 c}
+      \frac{1}{I_2-I_{4u}}\oint h^3\curlyH_u\,\dee s'\notag\\
+    &=\frac{55\sqrt{3}}{96}\frac{\hbar\gamma^2}{m_0 c}
+      \frac{1}{I_2-I_{4u}}\oint h^3\curlyH_u(1+h_{0u}u)\,\dee s .
 \end{align}
 
 Again we assume $h_{0u} u \ll 1$. We can then define the fifth radiation integral, $I_{5u}$, as follows:
@@ -7058,9 +7050,9 @@ Again we assume $h_{0u} u \ll 1$. We can then define the fifth radiation integra
     I_{5u} = \oint h^3 \curlyH_u\ \dee s
 \end{equation}
 
-The expectation value of the emittance can be written as:
+The equilibrium emittance is therefore
 \begin{equation}
-    \mean{\epsilon_u} = \frac{55 \sqrt{3}}{96} \frac{\hbar \gamma^2}{m_0 c} \frac{I_{5u}}{I_2 - I_{4u}}
+    \varepsilon_u = \frac{55 \sqrt{3}}{96} \frac{\hbar \gamma^2}{m_0 c} \frac{I_{5u}}{I_2 - I_{4u}}
 \end{equation}
 
 
