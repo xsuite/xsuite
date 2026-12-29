@@ -6328,20 +6328,23 @@ The covariance at $s$ is then
 \Sigma_n(s)=R(s)\left[\Sigma_n^0+F(s)\right]R(s)^T .
 \label{eq:rad_local}
 \end{equation}
-At the end of the turn we have $R(C_0)=M$. Writing
-$\Delta\Sigma^0=F(C_0)$ gives
+For one full turn, the accumulated diffusion referred to the start of the ring is
+\[
+\boxed{\Delta\Sigma^0\coloneqq F(C_0)
+=\int_0^{C_0} R(u)^{-1}g(u)g(u)^T R(u)^{-T}q(u)\,\dee u .}
+\]
+Setting $s=C_0$ in Eq.~\eqref{eq:rad_local} and using $R(C_0)=M$ gives
 \begin{equation}
 \Sigma_{n+1}^0=M\left(\Sigma_n^0+\Delta\Sigma^0\right)M^T .
 \label{eq:rad_recurrence}
 \end{equation}
-We define $D_{\rm end}$ as the covariance contributed by all the kicks
-in one turn, each transported to the end of the turn,
+Transporting $\Delta\Sigma^0$ to the end of the turn defines the covariance
+contribution
 \[
 D_{\rm end}\coloneqq M\Delta\Sigma^0 M^T .
 \]
-At equilibrium the covariance at the start of the turn is the same on
-successive turns. Setting $\Sigma_{n+1}^0=\Sigma_n^0=\Sigma_\infty^0$
-gives the discrete Lyapunov equation
+At equilibrium the covariance repeats after one turn. Setting
+$\Sigma_{n+1}^0=\Sigma_n^0=\Sigma_\infty^0$ gives the discrete Lyapunov equation
 \begin{equation}
 \boxed{\Sigma_\infty^0=M\Sigma_\infty^0 M^T+D_{\rm end}.}
 \label{eq:rad_lyap}
@@ -6376,18 +6379,20 @@ The coordinates $w$ are in general complex. We define the matrix of
 second moments in this basis by $\mathcal S_{ij}=\mean{w_i w_j}$.
 Since $B$ is the same for all particles, we can take it and its inverse
 outside the average. We obtain
-\begin{align}
+\begin{equation}
+\begin{aligned}
 \mathcal S
- &=\mean{ww^T}\notag\\
- &=\mean{(B^{-1}z_{\rm c})(B^{-1}z_{\rm c})^T}\notag\\
- &=\mean{B^{-1}z_{\rm c}z_{\rm c}^T(B^{-1})^T}\notag\\
- &=B^{-1}\mean{z_{\rm c}z_{\rm c}^T}(B^{-1})^T\notag\\
+ &=\mean{ww^T}\\
+ &=\mean{(B^{-1}z_{\rm c})(B^{-1}z_{\rm c})^T}\\
+ &=\mean{B^{-1}z_{\rm c}z_{\rm c}^T(B^{-1})^T}\\
+ &=B^{-1}\mean{z_{\rm c}z_{\rm c}^T}(B^{-1})^T\\
  &=B^{-1}\Sigma_\infty^0 B^{-T},
-\end{align}
+\end{aligned}
+\end{equation}
 where $B^{-T}=(B^{-1})^T$. Applying the same transformation to the
 accumulated excitation gives
 \begin{equation}
-\Delta\mathcal S=B^{-1}\Delta\Sigma^0 B^{-T}.
+\boxed{\Delta\mathcal S=B^{-1}\Delta\Sigma^0 B^{-T}.}
 \end{equation}
 
 At equilibrium, Eq.~\eqref{eq:rad_recurrence} reads
