@@ -6364,15 +6364,31 @@ Assuming that the six eigenvectors form a basis, we have
 \begin{equation}
 M=B\Lambda B^{-1},\qquad \Lambda=\diag(\lambda_1,\ldots,\lambda_6).
 \end{equation}
-We transform the equilibrium covariance and the accumulated excitation
-to this basis,
+The columns of $B$ are the eigenvectors of $M$. At the start of the
+ring, let $z_{\rm c}=z-\mean{z}$ be the coordinates relative to the
+beam centroid. At equilibrium their covariance is
+$\Sigma_\infty^0=\mean{z_{\rm c}z_{\rm c}^T}$.
+We express $z_{\rm c}$ in the eigenvector basis by writing
 \begin{equation}
-\mathcal S=B^{-1}\Sigma_\infty^0 B^{-T},\qquad
-\Delta\mathcal S=B^{-1}\Delta\Sigma^0 B^{-T},
+z_{\rm c}=Bw,\qquad w=B^{-1}z_{\rm c}.
 \end{equation}
-where $B^{-T}=(B^{-1})^T$. We use the ordinary transpose throughout,
-since for the complex coordinates $w=B^{-1}(z-\mean{z})$ we form
-$\mean{ww^T}$.
+The coordinates $w$ are in general complex. We define the matrix of
+second moments in this basis by $\mathcal S_{ij}=\mean{w_i w_j}$.
+Since $B$ is the same for all particles, we can take it and its inverse
+outside the average. We obtain
+\begin{align}
+\mathcal S
+ &=\mean{ww^T}\notag\\
+ &=\mean{(B^{-1}z_{\rm c})(B^{-1}z_{\rm c})^T}\notag\\
+ &=\mean{B^{-1}z_{\rm c}z_{\rm c}^T(B^{-1})^T}\notag\\
+ &=B^{-1}\mean{z_{\rm c}z_{\rm c}^T}(B^{-1})^T\notag\\
+ &=B^{-1}\Sigma_\infty^0 B^{-T},
+\end{align}
+where $B^{-T}=(B^{-1})^T$. Applying the same transformation to the
+accumulated excitation gives
+\begin{equation}
+\Delta\mathcal S=B^{-1}\Delta\Sigma^0 B^{-T}.
+\end{equation}
 
 Multiplying Eq.~\eqref{eq:rad_recurrence} at equilibrium on the left by
 $B^{-1}$ and on the right by $B^{-T}$ gives
@@ -6418,7 +6434,7 @@ The subscript $\rm d$ indicates that the eigenvectors are those of the
 damped map. In general $W_{\rm d}$ is not symplectic.
 
 For the first mode, denoting the first two components of
-$W_{\rm d}^{-1}(z-\mean{z})$ by $\hat x,\hat p_x$, we obtain
+$W_{\rm d}^{-1}z_{\rm c}$ by $\hat x,\hat p_x$, we obtain
 \begin{equation}
 w_1=\frac{\hat x-\ii\hat p_x}{\sqrt{2}},\qquad
 w_2=\frac{\hat x+\ii\hat p_x}{\sqrt{2}} .
