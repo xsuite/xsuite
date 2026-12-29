@@ -6090,18 +6090,42 @@ does not change during emission, so the increments of the canonical and
 mechanical momenta are equal. In the following kick coefficients we write
 $p_x,p_y$ for the normalized mechanical momenta on the closed orbit.
 
-The mean loss is already included in the closed orbit. For a short interval
-$\dee t$, let $\eta$ be the total change in $\delta$ due to photon emission
-minus its mean. The photon count is Poisson distributed with mean
-$\dot N\dee t$. Since its variance is also $\dot N\dee t$, the fluctuations
-of the photon energies and of the photon count give
+Let $U$ be the total energy lost by a particle during a short time
+interval $\dee t$. Since the mean loss is already included in the closed
+orbit, the fluctuating part of the momentum kick is
+\begin{equation}
+\eta=-\frac{U-\mean{U}}{E_0}.
+\end{equation}
+
+Let $\dot N$ be the mean number of photons emitted per unit time.
+For Poisson emission the probability of emitting two or more photons
+is of order $(\dee t)^2$. To first order in $\dee t$ we therefore have
+only two possibilities,
+\begin{equation}
+U=\begin{cases}
+0 & \text{with probability } 1-\dot N\,\dee t \quad\text{(no photon)},\\
+E_\gamma & \text{with probability } \dot N\,\dee t \quad\text{(one photon)}.
+\end{cases}
+\end{equation}
+In the second case the photon energy is distributed according to the
+synchrotron radiation spectrum. Averaging over both possibilities and
+over the photon energy gives, to first order in $\dee t$,
 \begin{align}
-\mean{\eta^2}
-&=\frac{\dot N\dee t}{E_0^2}
-  \left(\operatorname{Var}(E_\gamma)+\mean{E_\gamma}^2\right)
- =\frac{\dot N\mean{E_\gamma^2}}{E_0^2}\dee t .
-\label{eq:equilemi2}
+\mean{U}   &= \dot N\,\dee t\,\mean{E_\gamma},\\
+\mean{U^2} &= \dot N\,\dee t\,\mean{E_\gamma^2}.
 \end{align}
+The square of the mean loss $\mean{U}^2$ is of order $(\dee t)^2$,
+whereas the mean square loss $\mean{U^2}$ is of first order in $\dee t$.
+Keeping only the first-order term gives
+\begin{equation}
+\mean{\eta^2}
+ =\frac{\mean{U^2}-\mean{U}^2}{E_0^2}
+ =\frac{\dot N\mean{E_\gamma^2}}{E_0^2}\,\dee t .
+\label{eq:equilemi2}
+\end{equation}
+Even if every photon had the same energy, the kick would still fluctuate
+because the number of photons emitted fluctuates.
+
 We define the excitation per unit length along the reference trajectory by
 \begin{equation}
 q(s)\,\dee s = \mean{\eta^2}
