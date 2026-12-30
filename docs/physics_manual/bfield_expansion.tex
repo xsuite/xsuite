@@ -11,7 +11,7 @@ not an exactly symplectic integrator.
 \subsection{Polynomial profiles and additional strengths}
 
 The current implementation selects straight geometry for \(h=0\) and
-supports curved geometry for \(h>10^{-4}\,\mathrm{m}^{-1}\).
+supports curved geometry for \(|h|>10^{-4}\,\mathrm{m}^{-1}\).
 The quantities returned as \texttt{Bx}, \texttt{By}, \texttt{Bs},
 \texttt{Ax}, \texttt{Ay}, \texttt{As}, and \texttt{phi} by
 \texttt{get\_field} use the normalization in Eq.~\eqref{bfe:normalization}.
@@ -94,8 +94,9 @@ model. For piecewise profiles, derivatives and vector-potential matching at
 the joins also need to be checked.
 
 \subsection{Hamiltonian and equations of motion}
+\label{sec:bfe-hamiltonian}
 
-We use the canonical variables \(z=(x,p_x,y,p_y,\tau,p_\tau)\) defined in
+We use the canonical variables \(\bm z=(x,p_x,y,p_y,\tau,p_\tau)\) defined in
 Eqs.~\eqref{eq:coord1}--\eqref{eq:coord2}, with
 \(\tau=\zeta/\beta_0=s/\beta_0-ct\), and the species factor
 \(\chi=(q/q_0)(m_0/m)\). Let
@@ -132,21 +133,23 @@ In the implemented gauge \(a_y=0\), Hamilton's equations are
  \frac{\dee p_\tau}{\dee s}&=0.
  \label{bfe:equations}
 \end{align}
-Energy, and hence \(D\), is constant because there is no electric field.
+In the absence of radiation, the magnetic field does no work, so energy
+and \(D\) remain constant. With radiation enabled, the energy changes at
+the discrete kicks described in Sec.~\ref{sec:bfe-radiation}.
 The spatial Hamiltonian itself can depend explicitly on \(s\) and need
 not be constant along the trajectory.
 
 \subsection{Numerical integration}
 
 Both geometries use classical RK4~\cite{HairerNorsettWanner1993}. For
-\(\dee z/\dee s=f(s,z)\), a step of length
+\(\dee \bm z/\dee s=f(s,\bm z)\), a step of length
 \(\Delta s=L/\texttt{num\_integration\_steps}\) is
 \begin{align}
- k_1&=f(s_n,z_n),\\
- k_2&=f(s_n+\Delta s/2,z_n+\Delta s\,k_1/2),\\
- k_3&=f(s_n+\Delta s/2,z_n+\Delta s\,k_2/2),\\
- k_4&=f(s_n+\Delta s,z_n+\Delta s\,k_3),\\
- z_{n+1}&=z_n+\frac{\Delta s}{6}(k_1+2k_2+2k_3+k_4).
+ k_1&=f(s_n,\bm z_n),\\
+ k_2&=f(s_n+\Delta s/2,\bm z_n+\Delta s\,k_1/2),\\
+ k_3&=f(s_n+\Delta s/2,\bm z_n+\Delta s\,k_2/2),\\
+ k_4&=f(s_n+\Delta s,\bm z_n+\Delta s\,k_3),\\
+ \bm z_{n+1}&=\bm z_n+\frac{\Delta s}{6}(k_1+2k_2+2k_3+k_4).
 \end{align}
 The potential and its derivatives are reevaluated at every stage. For a
 fixed smooth field and a trajectory bounded away from \(\pi_s=0\), the
@@ -158,8 +161,8 @@ Classical RK4 does not preserve the symplectic form exactly, even when
 applied to Hamilton's equations. Nor does it generally preserve phase-space
 volume exactly. The distinction between Hamiltonian flow and a symplectic
 discrete map is discussed in Ref.~\cite{HairerLubichWanner2006}.
-Here \(p_\tau\) remains constant because its right-hand side is identically
-zero; this fact alone does not imply symplecticity. Backtracking reverses
+The magnetic RK4 step conserves \(p_\tau\) because its derivative vanishes
+at every stage. This alone does not imply symplecticity. Backtracking reverses
 \(\Delta s\) and the integration interval, but RK4 is not exactly reversible
 at finite step size.
 
@@ -197,3 +200,228 @@ They do not supply missing physical fringe fields or make the finite-step
 map symplectic. For a smooth piecewise magnetic model, the field profiles,
 their derivatives, and the choice of boundary convention must describe a
 consistent physical join.
+
+\subsection{Spin tracking}
+\label{sec:bfe-spin}
+
+The Thomas--BMT equation in Sec.~\ref{sec:spin-tracking} gives the spin
+precession per unit particle path length \(\ell\). The orbital integrator
+advances in reference arc length \(s\). Recall the metric factor
+\(w=1+hx\) in Eq.~\eqref{bfe:line-element} and the normalized momentum
+\(D=1+\delta\) in Eq.~\eqref{bfe:kinetic-momentum}. The equations of
+motion~\eqref{bfe:equations} then give the conversion factor and the unit
+tangent to the particle trajectory,
+\begin{equation}
+ \frac{\dee\ell}{\dee s} = \frac{wD}{\pi_s}, \qquad
+ \hat{\bm t} = \frac{1}{D}(\pi_x,\pi_y,\pi_s).
+ \label{bfe:path-length}
+\end{equation}
+Split the normalized field into
+\(\bm b_\parallel=(\bm b\cdot\hat{\bm t})\hat{\bm t}\) and
+\(\bm b_\perp=\bm b-\bm b_\parallel\). The ratio of reference to particle
+rigidity is \(\chi/D\). With \(a\) the anomalous magnetic moment and
+\(\gamma=\gamma_0(1+\beta_0p_\tau)\), the spin components in the local
+frame obey
+\begin{equation}
+ \frac{\dee\bm S}{\dee s}=\bm W\times\bm S,\qquad
+ \bm W=-\frac{\chi}{D}\frac{\dee\ell}{\dee s}
+   \left[(1+a\gamma)\bm b_\perp+(1+a)\bm b_\parallel\right]
+   +h\bm e_y .
+ \label{bfe:spin-rate}
+\end{equation}
+The frame itself rotates about \(\bm e_y\) at rate \(-h\) per unit \(s\),
+which gives the last term. For a reference particle on axis in a matched
+dipole, \(b_y=h\), \(D=\chi=1\) and \(\dee\ell/\dee s=1\). The rate in
+this frame reduces to \(-a\gamma_0 h\bm e_y\).
+
+\paragraph{Rotation vector.}
+The \emph{rotation vector} \(\bm\Theta=\theta\hat{\bm n}\) describes a
+rotation by an angle \(\theta\) about the unit vector \(\hat{\bm n}\)
+according to the right-hand rule. For constant \(\bm W\) over a distance
+\(d\) in \(s\), Eq.~\eqref{bfe:spin-rate} gives \(\bm\Theta=d\bm W\).
+Denote by \([\bm a]_\times\) the antisymmetric matrix satisfying
+\([\bm a]_\times\bm v=\bm a\times\bm v\). The rotated spin is
+\(\bm S_{\rm out}=\exp([\bm\Theta]_\times)\bm S_{\rm in}\).
+
+\paragraph{Three successive rotations.}
+Let slice \(i\) have length \(d\) and constant rate \(\bm W^{(i)}\).
+The first two rotations combine to give \(e^{dB}e^{dA}\),
+with \(A=[\bm W^{(1)}]_\times\) and \(B=[\bm W^{(2)}]_\times\).
+We obtain \(\bm\Theta_{12}\) from the
+Baker--Campbell--Hausdorff (BCH) formula,
+\begin{equation}
+ [\bm\Theta_{12}]_\times=\log\!\left(e^{dB}e^{dA}\right)
+ =d(A+B)+\frac{d^2}{2}[B,A]+\mathcal O(d^3),
+\end{equation}
+where \([B,A]\) is the commutator of \(B\) and \(A\), defined as
+\([B,A]=BA-AB\). Thus \([A,B]=-[B,A]\).
+For rotations, the vector triple product gives
+\begin{equation}
+ \bigl[[\bm b]_\times,[\bm a]_\times\bigr]
+ =[\bm b\times\bm a]_\times .
+\end{equation}
+
+The rotation vector for the first two slices is therefore
+\begin{equation}
+ \bm\Theta_{12}
+ =d(\bm W^{(1)}+\bm W^{(2)})
+ +\frac{d^2}{2}\bm W^{(2)}\times\bm W^{(1)}+\mathcal O(d^3).
+\end{equation}
+Apply the BCH formula again to combine this rotation with the third,
+\begin{equation}
+ \bm\Theta_{123}
+ =\bm\Theta_{12}+d\bm W^{(3)}
+ +\frac{d}{2}\bm W^{(3)}\times\bm\Theta_{12}+\mathcal O(d^3).
+\end{equation}
+Substituting \(\bm\Theta_{12}\) and keeping terms through second order gives
+\begin{equation}
+ \begin{aligned}
+ \bm\Theta_{123}
+ &=d(\bm W^{(1)}+\bm W^{(2)}+\bm W^{(3)})\\
+ &\quad+\frac{d^2}{2}\bigl(
+       \bm W^{(2)}\times\bm W^{(1)}
+      +\bm W^{(3)}\times\bm W^{(1)}
+      +\bm W^{(3)}\times\bm W^{(2)}\bigr)+\mathcal O(d^3).
+ \end{aligned}
+\end{equation}
+Each pair of slices appears exactly once, with the later slice first in
+the cross product.
+
+\paragraph{From \(N\) slices to the Magnus expansion.}
+Recall the canonical phase-space vector \(\bm z=(x,p_x,y,p_y,\tau,p_\tau)\)
+from Sec.~\ref{sec:bfe-hamiltonian}. Write
+\(\bm W(u)=\bm W(s_n+u,\bm z(s_n+u))\) along the orbit.
+Divide the step \(\Delta s\) into \(N\) slices of length \(d=\Delta s/N\)
+and sample \(\bm W^{(i)}=\bm W(u_i)\) in slice \(i\).
+Each new slice contributes its own rotation and a cross product with
+every earlier slice. The first two contributions to the rotation vector are
+\begin{align}
+ \bm\Theta_1^{(N)} &= d\sum_{i=1}^N \bm W^{(i)},\\
+ \bm\Theta_2^{(N)} &= \frac{d^2}{2}\sum_{i=1}^N\sum_{j=1}^{i-1}
+                         \bm W^{(i)}\times\bm W^{(j)} .
+\end{align}
+As \(N\to\infty\) at fixed \(\Delta s\), the sums become integrals.
+For a given later position \(u\), the condition \(j<i\) restricts the
+earlier position \(v\) to \(0\le v<u\). This gives the first two terms
+of the Magnus expansion~\cite{BlanesCasasOteoRos2009},
+\begin{align}
+ \bm\Theta_1 &= \int_0^{\Delta s}\bm W(u)\,\dee u,
+                  \label{bfe:magnus-first}\\
+ \bm\Theta_2 &= \frac12\int_0^{\Delta s}\dee u
+                  \int_0^u\dee v\,\bm W(u)\times\bm W(v).
+                  \label{bfe:magnus-second}
+\end{align}
+Retaining these two terms gives
+\(\bm S_{n+1}\simeq\exp([\bm\Theta]_\times)\bm S_n\), with
+\(\bm\Theta=\bm\Theta_1+\bm\Theta_2\).
+
+\paragraph{Fourth-order approximation.}
+We approximate both integrals using the four stages of the orbital
+RK4 step. At each stage \(i\), we evaluate the precession rate
+\(\bm W_i\) from Eq.~\eqref{bfe:spin-rate} at the same position and
+orbital state as \(k_i\).
+Although the second and third RK4 stages are both evaluated at
+\(s_n+\Delta s/2\), they use different estimates of the particle's
+phase-space coordinates and therefore generally give different
+precession rates \(\bm W_2\) and \(\bm W_3\).
+
+The first integral, Eq.~\eqref{bfe:magnus-first}, accumulates the
+precession rate along the orbit. Applying the same RK4 weights as for
+the orbital coordinates gives
+\begin{equation}
+ \bm\Theta_1\simeq
+ \frac{\Delta s}{6}(\bm W_1+2\bm W_2+2\bm W_3+\bm W_4).
+\end{equation}
+
+The second integral, Eq.~\eqref{bfe:magnus-second}, accounts for changes
+in the direction of the rotation axis. If the axis stays fixed, all
+the cross products vanish. To evaluate this correction, we interpolate
+linearly between the rates at the start and end of the step,
+\begin{equation}
+ \bm W_{\rm lin}(u)=\bm W_1+\frac{u}{\Delta s}(\bm W_4-\bm W_1).
+\end{equation}
+This gives \(\bm W_{\rm lin}(0)=\bm W_1\) and
+\(\bm W_{\rm lin}(\Delta s)=\bm W_4\).
+The cross product of any vector with itself vanishes. Expanding and
+using \(\bm W_1\times\bm W_4=-\bm W_4\times\bm W_1\) gives
+\begin{equation}
+ \begin{aligned}
+ \bm W_{\rm lin}(u)\times\bm W_{\rm lin}(v)
+ &=\frac{v}{\Delta s}\,\bm W_1\times\bm W_4
+   +\frac{u}{\Delta s}\,\bm W_4\times\bm W_1\\
+ &=\frac{u-v}{\Delta s}\,\bm W_4\times\bm W_1.
+ \end{aligned}
+\end{equation}
+The vector \(\bm W_4\times\bm W_1\) is independent of \(u\) and \(v\),
+so we can take it outside both integrals in Eq.~\eqref{bfe:magnus-second},
+\begin{equation}
+ \bm\Theta_2\simeq \frac{\bm W_4\times\bm W_1}{2\Delta s}
+    \int_0^{\Delta s}\dee u\int_0^u (u-v)\,\dee v .
+\end{equation}
+Integrating first over \(v\) and then over \(u\) gives
+\begin{equation}
+ \int_0^u (u-v)\,\dee v
+ =\left[uv-\frac{v^2}{2}\right]_0^u=\frac{u^2}{2},
+ \qquad
+ \int_0^{\Delta s}\frac{u^2}{2}\,\dee u=\frac{\Delta s^3}{6}.
+\end{equation}
+Hence
+\begin{equation}
+ \bm\Theta_2\simeq\frac{\bm W_4\times\bm W_1}{2\Delta s}
+ \frac{\Delta s^3}{6}
+ =\frac{\Delta s^2}{12}\,\bm W_4\times\bm W_1 .
+\end{equation}
+Combining the two terms gives the rotation vector used in each step,
+\begin{equation}
+ \bm\Theta =
+ \frac{\Delta s}{6}(\bm W_1+2\bm W_2+2\bm W_3+\bm W_4)
+ +\frac{\Delta s^2}{12}\,\bm W_4\times\bm W_1 .
+ \label{bfe:magnus}
+\end{equation}
+
+\subsection{Synchrotron radiation}
+\label{sec:bfe-radiation}
+
+For each forward step with radiation enabled, the element first advances
+the orbit and spin in the magnetic field. Let \(\bm z_{n+1}^{-}\) be the
+canonical state at the end of this step before radiation. The field and
+particle direction for the radiation calculation are evaluated at
+\begin{equation}
+ s_m=s_n+\frac{\Delta s}{2},\qquad
+ \bm z_m=\frac{\bm z_n+\bm z_{n+1}^{-}}{2}.
+\end{equation}
+This midpoint estimate is distinct from either RK4 trial state.
+The radiation model of Chapter~\ref{chapter:synchrotron-radiation} uses
+the physical transverse field magnitude and the estimated path length
+\begin{equation}
+ B_\perp = |B\rho|\,|\bm b_\perp(s_m,\bm z_m)|,\qquad
+ \Delta\ell \simeq \Delta s\left.\frac{wD}{\pi_s}\right|_{s_m,\bm z_m}.
+\end{equation}
+Here \(B\rho\) is the signed reference rigidity. The field projection
+and path length use Eq.~\eqref{bfe:path-length} with \(w=1+hx_m\) and
+\(D=1+\delta_m\) evaluated at the midpoint.
+
+The momentum kick acts at the step exit, with position held fixed.
+For \(j=x,y\), the conversion to kinetic momentum and back uses the
+vector potential at that exit,
+\begin{equation}
+ \pi_j^- = p_j^- - \chi a_j^{\rm exit}, \qquad
+ p_j^+ = \pi_j^+ + \chi a_j^{\rm exit}.
+\end{equation}
+The superscripts \(-\) and \(+\) denote values immediately before and
+after the kick. For an individual particle the radiation model scales
+\((D,\pi_x,\pi_y)\) by a common factor, preserving the direction of
+motion. The next step uses the resulting canonical momenta and updated
+\(p_\tau\). The boundary convention
+selected by \texttt{pkin\_const} applies only at the element or slice
+boundaries. The fourth-order error estimates for magnetic transport
+exclude these discrete radiation kicks. Backtracking skips radiation.
+
+The \texttt{mean} model applies the average energy loss. The
+\texttt{quantum} model samples individual photons, which can be recorded
+for the whole element or its thick slices. The \texttt{quantum-kick}
+model samples the total energy loss per step. In Twiss calculations
+with mean radiation, \texttt{kick\_as\_co} shares the closed-orbit
+increments in \((\delta,\pi_x,\pi_y)\) and \texttt{scale\_as\_co} shares
+the scale factor for \((D,\pi_x,\pi_y)\). Each step uses the closed-orbit
+result for that same step.

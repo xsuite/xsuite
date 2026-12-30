@@ -174,9 +174,9 @@ For SciPy piecewise polynomials, coefficients are usually in descending
 powers of the coordinate relative to each interval's left endpoint; reverse
 their order before passing them to ``BFieldExpansion``.
 
-``h=0`` selects straight geometry. Curved geometry currently requires
-``h > 1e-4`` in :math:`\mathrm{m}^{-1}`. The mode is fixed at construction:
-changing between straight and curved geometry requires a new element.
+``h=0`` selects straight geometry. Curved geometry accepts either sign of
+``h`` with ``abs(h) > 1e-4`` in :math:`\mathrm{m}^{-1}`. Switching between
+straight and curved geometry requires a new element.
 Within curved geometry, ``h`` can be updated while respecting this bound.
 The read-only attributes ``straight`` and ``angle`` report the mode and
 ``length * h``, respectively. Survey uses this reference bend angle.
@@ -202,8 +202,9 @@ and ``length`` is the exit, even when ``s_start`` is nonzero. The polynomial
 is evaluated at ``s = s_start + s_local``, as in tracking, without clipping
 to the tracked interval. In curved geometry, the coordinate axis
 ``1 + h*x = 0`` is singular: ``get_field`` raises ``ValueError`` there.
-Tracking marks a particle that reaches this axis as lost with state ``-43``
-without partially committing its coordinates for the element or slice.
+Tracking marks a particle that reaches this axis as lost with state ``-43``.
+With radiation disabled, the particle retains its coordinates from the
+entrance of the element or slice.
 
 The result is a structured NumPy array with the broadcast input shape
 (including a zero-dimensional array for scalar inputs). Its fields are
@@ -237,7 +238,7 @@ only supported scheme; ``get_available_integrators()`` returns ``['rk4']``.
 ``num_integration_steps`` is a positive integer, defaults to 10, and sets the
 read-only step size ``ds = length / num_integration_steps``. Changing the
 length or step count changes ``ds``. For a fixed, sufficiently smooth field
-model, the global integration error is expected to decrease as
+model without radiation, the global integration error is expected to decrease as
 ``num_integration_steps**-4`` until other errors dominate. RK4 is not an
 exactly symplectic integrator.
 
@@ -282,6 +283,42 @@ potential make the boundary convention relevant. Refine the field model
 and ``num_phi`` separately from ``num_integration_steps``. Increasing the
 step count cannot recover high-order fringe terms omitted by a low-degree
 polynomial fit.
+
+Spin tracking and synchrotron radiation
+---------------------------------------
+
+Use ``line.configure_spin(True)`` and initialize the particle spin. The
+example below tracks a longitudinally polarized positron through a dipole
+with mean energy loss. Specifying the species sets the anomalous magnetic
+moment used in the Thomas–BMT equation.
+
+.. code-block:: python
+
+   import xtrack as xt
+
+   dipole = xt.BFieldExpansion(length=10., h=0.01, k0=0.01,
+                              num_integration_steps=40)
+   line = xt.Line(elements=[dipole])
+   line.configure_spin(True)
+   line.configure_radiation(model='mean')
+   p = xt.Particles('positron', p0c=45.6e9, spin_z=1.)
+   line.track(p)
+   print(p.spin_x[0], p.spin_y[0], p.spin_z[0])
+   print('Energy lost in eV', -p.ptau[0] * p.p0c[0])
+
+Each step uses the four orbital RK4 field evaluations to compute one
+fourth-order Magnus rotation in the local frame. The rotation preserves
+the initial spin magnitude to roundoff. Check the spin direction and
+energy loss separately by increasing ``num_integration_steps``.
+
+For each forward step, the element estimates the transverse field and
+path length at the midpoint and applies a radiation kick at the step exit.
+The kick acts on kinetic momentum for both values of ``pkin_const``.
+Use ``model='quantum'`` to sample individual photons or
+``model='quantum-kick'`` to sample the total energy loss per step.
+Individual photon records are available for ``BFieldExpansion`` and
+``ThickSliceBFieldExpansion`` with the ``quantum`` model.
+Backtracking skips radiation.
 
 Updating coefficients and using an Environment
 ----------------------------------------------
