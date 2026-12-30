@@ -411,17 +411,4 @@ vector potential at that exit,
 The superscripts \(-\) and \(+\) denote values immediately before and
 after the kick. For an individual particle the radiation model scales
 \((D,\pi_x,\pi_y)\) by a common factor, preserving the direction of
-motion. The next step uses the resulting canonical momenta and updated
-\(p_\tau\). The boundary convention
-selected by \texttt{pkin\_const} applies only at the element or slice
-boundaries. The fourth-order error estimates for magnetic transport
-exclude these discrete radiation kicks. Backtracking skips radiation.
-
-The \texttt{mean} model applies the average energy loss. The
-\texttt{quantum} model samples individual photons, which can be recorded
-for the whole element or its thick slices. The \texttt{quantum-kick}
-model samples the total energy loss per step. In Twiss calculations
-with mean radiation, \texttt{kick\_as\_co} shares the closed-orbit
-increments in \((\delta,\pi_x,\pi_y)\) and \texttt{scale\_as\_co} shares
-the scale factor for \((D,\pi_x,\pi_y)\). Each step uses the closed-orbit
-result for that same step.
+motion.
