@@ -6628,20 +6628,13 @@ Since $F(0)=0$ and $F(C_0)=\Delta\Sigma^0$, Eq.~\eqref{eq:rad_lyap}
 ensures that $\Sigma_\infty(C_0)=\Sigma_\infty(0)$. Omitting $F(s)$
 would give a beam that continues to damp along the ring.
 
-For a discrete lattice, let $A_i$ be the damped map from the entrance
-of element $i$ to its exit and $Q_i$ the covariance of a single lumped
-kick. If the kick is applied at the entrance, its contribution passes
-through $A_i$. If it is applied at the exit, it first affects the beam
-there. The two recursions are
-\begin{align}
-\Sigma_{i+1}&=A_i(\Sigma_i+Q_i)A_i^T &&\text{(entrance kick)},\\
-\Sigma_{i+1}&=A_i\Sigma_i A_i^T+Q_i &&\text{(exit kick)}.
-\end{align}
-In each case $Q_i$ must be evaluated at the chosen kick location.
-For a thick element containing several radiation steps we can apply
-the same rule at each step. Equivalently, in Eq.~\eqref{eq:rad_backdiff}
-we sum $R_j^{-1}Q_j R_j^{-T}$ over all kicks upstream of the observation
-point, with $R_j$ evaluated at the position of kick $j$.
+For a discrete lattice, we replace the integral in Eq.~\eqref{eq:rad_backdiff}
+by a sum over the radiation kicks upstream of $s$,
+\begin{equation}
+\boxed{F(s)=\sum_{s_j<s} R(s_j)^{-1}Q_j R(s_j)^{-T},}
+\end{equation}
+where $s_j$ is the position of the $j$-th kick and $Q_j$ is its covariance
+matrix. Summing over one full turn gives $\Delta\Sigma^0=F(C_0)$.
 
 \subsubsection{Equivalent calculation in slope coordinates}
 
