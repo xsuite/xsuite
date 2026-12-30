@@ -6229,6 +6229,7 @@ coordinates. Using Eqs.~\eqref{eq:sr_dxhat} and~\eqref{eq:sr_dxphat} gives
 &= \frac{1}{2}\left(\mean{(\Delta\hat{x})^2}
                    +\mean{(\Delta\hat{p}_x)^2}\right) \nonumber\\
 &= \frac{1}{2}\left(\mathcal K_x^2+\mathcal K_{p_x}^2\right)q(s)\,\dee s .
+\label{eq:rad_fast_excitation}
 \end{align}
 The kicks at different locations are independent. Adding their contributions
 over one turn and dividing by the revolution period $T_0$ gives
@@ -6396,6 +6397,7 @@ where $B^{-T}=(B^{-1})^T$. Applying the same transformation to the
 accumulated excitation gives
 \begin{equation}
 \boxed{\Delta\mathcal S=B^{-1}\Delta\Sigma^0 B^{-T}.}
+\label{eq:rad_mode_diffusion}
 \end{equation}
 
 At equilibrium, Eq.~\eqref{eq:rad_recurrence} reads
@@ -6497,6 +6499,7 @@ $W_{\rm d}^{-1}z_{\rm c}$. The first two components of $w$ are
 \hat x-\ii\hat p_x\\
 \hat x+\ii\hat p_x
 \end{pmatrix}.
+\label{eq:rad_horizontal_pair}
 \end{equation}
 We define the emittance of each mode as the mean quadratic action in
 the coordinates given by $W_{\rm d}^{-1}z_{\rm c}$. For the horizontal
@@ -6550,16 +6553,64 @@ differ from the symplectic eigenemittances obtained from the canonical
 covariance. Correlations between modes and a nonuniform distribution in
 phase can make all the entries of $\mathcal S$ relevant to the beam sizes.
 
-We can now recover the fast method. In the limit of weak damping, for
-well separated modes, the transport in normalized coordinates approaches
-a rotation in each mode plane. A rotation preserves the sum of the
-squares of the two kick components. Therefore, for the first mode,
+\subsubsection{Relation to the fast method}
+
+In the full method we transport each kick back to the start of the ring
+before computing its contribution to $\Delta\mathcal S_{12}$. In the
+fast method we compute the change in action where the kick occurs.
+To see when these two calculations agree, consider a kick at $s$.
+
+Let $\Delta\hat x(0)$ and $\Delta\hat p_x(0)$ be the normalized
+components of this kick after transport back to the start of the ring.
+By Eq.~\eqref{eq:rad_mode_diffusion}, the contribution of this kick to
+$\Delta\mathcal S_{12}$ is $\mean{\Delta w_1\Delta w_2}$. Applying
+Eq.~\eqref{eq:rad_horizontal_pair} to the kick gives
+\[
+\Delta w_1\Delta w_2
+=\frac{1}{2}\left[(\Delta\hat x(0))^2+(\Delta\hat p_x(0))^2\right].
+\]
+If the damping per turn is small, we can neglect it over the distance
+from $0$ to $s$. For well separated modes we can then use the
+symplectic optics $W(s)$ of the fast method. In normalized coordinates
+the transport back to $0$ is a rotation in each mode plane. Since a
+rotation preserves the length of the kick in that plane, we have
+\[
+(\Delta\hat x(0))^2+(\Delta\hat p_x(0))^2
+\simeq(\Delta\hat x(s))^2+(\Delta\hat p_x(s))^2 .
+\]
+At the emission point, Eqs.~\eqref{eq:sr_dxhat} and~\eqref{eq:sr_dxphat}
+give the fluctuating kick,
+\[
+\Delta\hat x(s)=\mathcal K_x(s)\eta,\qquad
+\Delta\hat p_x(s)=\mathcal K_{p_x}(s)\eta .
+\]
+Taking the average and using $\mean{\eta^2}=q(s)\,\dee s$, we obtain
+\begin{align*}
+\mean{\Delta w_1\Delta w_2}
+&\simeq\frac{1}{2}\left(\mathcal K_x^2+\mathcal K_{p_x}^2\right)\mean{\eta^2}\\
+&=\frac{1}{2}\left(\mathcal K_x^2+\mathcal K_{p_x}^2\right)q(s)\,\dee s .
+\end{align*}
+This is the mean increase in action found in Eq.~\eqref{eq:rad_fast_excitation}.
+Adding the contributions of the independent kicks over one turn gives
 \begin{equation}
 \Delta\mathcal S_{12}\simeq
 \frac{1}{2}\int_0^{C_0}(\mathcal K_x^2+\mathcal K_{p_x}^2)q(s)\,\dee s .
 \end{equation}
-Using $\e^{2\alpha^{\mathrm{rad}}_x}-1\simeq 2\alpha^{\mathrm{rad}}_x$ in Eq.~\eqref{eq:rad_mode}
-then gives Eq.~\eqref{eq:equilemi1}.
+Damping accumulates over many turns and balances this excitation at
+equilibrium. For
+$\alpha^{\mathrm{rad}}_x\ll 1$, expanding the denominator in
+Eq.~\eqref{eq:rad_mode} to first order gives
+\[
+\e^{2\alpha^{\mathrm{rad}}_x}-1\simeq 2\alpha^{\mathrm{rad}}_x .
+\]
+The equilibrium emittance is therefore
+\[
+\varepsilon_x\simeq
+\frac{\Delta\mathcal S_{12}}{2\alpha^{\mathrm{rad}}_x}
+\simeq\frac{1}{4\alpha^{\mathrm{rad}}_x}\int_0^{C_0}
+(\mathcal K_x^2+\mathcal K_{p_x}^2)q(s)\,\dee s ,
+\]
+which is the result of the fast method, Eq.~\eqref{eq:equilemi1}.
 
 \subsubsection{Beam sizes along the ring}
 
