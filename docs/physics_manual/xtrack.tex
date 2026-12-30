@@ -6358,6 +6358,7 @@ For three damped oscillatory modes we write the eigenvalues of $M$ as
 \begin{equation}
 \lambda_{2k-1}=\e^{-\alpha^{\mathrm{rad}}_k+\ii\mu_k},\qquad
 \lambda_{2k}=\lambda_{2k-1}^*,\qquad k=1,2,3 ,
+\label{eq:rad_eigenvalues}
 \end{equation}
 where the mode index $k=1,2,3$ refers to $x,y,\zeta$, respectively.
 Thus $\lambda_1=\lambda_x$, $\lambda_3=\lambda_y$ and
@@ -6389,6 +6390,7 @@ outside the average. We obtain
  &=B^{-1}\mean{z_{\rm c}z_{\rm c}^T}(B^{-1})^T\\
  &=B^{-1}\Sigma_\infty^0 B^{-T},
 \end{aligned}
+\label{eq:rad_moments}
 \end{equation}
 where $B^{-T}=(B^{-1})^T$. Applying the same transformation to the
 accumulated excitation gives
@@ -6496,15 +6498,48 @@ $W_{\rm d}^{-1}z_{\rm c}$. The first two components of $w$ are
 \hat x+\ii\hat p_x
 \end{pmatrix}.
 \end{equation}
-Their product is $w_1w_2=(\hat x^2+\hat p_x^2)/2=J_x$. Averaging and
-repeating the calculation for the other two modes gives
+We define the emittance of each mode as the mean quadratic action in
+the coordinates given by $W_{\rm d}^{-1}z_{\rm c}$. For the horizontal
+mode the action is $J_x=(\hat x^2+\hat p_x^2)/2$. Since $w_1$ and $w_2$
+are complex conjugates, their product gives precisely this action,
+\[
+w_1w_2
+=\frac{1}{2}(\hat x-\ii\hat p_x)(\hat x+\ii\hat p_x)
+=\frac{\hat x^2+\hat p_x^2}{2}=J_x .
+\]
+Recalling from Eq.~\eqref{eq:rad_moments} that
+$\mathcal S_{ij}=\mean{w_iw_j}$, we obtain
+\[
+\varepsilon_x=\mean{J_x}=\mean{w_1w_2}=\mathcal S_{12}.
+\]
+Setting $i=1$ and $j=2$ in Eq.~\eqref{eq:rad_full} gives
+\[
+\varepsilon_x=\frac{\lambda_1\lambda_2}{1-\lambda_1\lambda_2}
+ \Delta\mathcal S_{12}.
+\]
+The phase advances cancel in the product of the two eigenvalues.
+From Eq.~\eqref{eq:rad_eigenvalues} we have
+\[
+\lambda_1\lambda_2
+=\e^{-\alpha^{\mathrm{rad}}_x+\ii\mu_x}
+ \e^{-\alpha^{\mathrm{rad}}_x-\ii\mu_x}
+=\e^{-2\alpha^{\mathrm{rad}}_x}.
+\]
+Substituting this result gives
+\[
+\varepsilon_x
+=\frac{\e^{-2\alpha^{\mathrm{rad}}_x}}{1-\e^{-2\alpha^{\mathrm{rad}}_x}}
+ \Delta\mathcal S_{12}
+=\frac{\Delta\mathcal S_{12}}{\e^{2\alpha^{\mathrm{rad}}_x}-1}.
+\]
+Repeating the calculation for the pairs $(w_3,w_4)$ and $(w_5,w_6)$
+gives the three equilibrium emittances at the start of the ring,
 \begin{equation}
 \varepsilon_x=\mathcal S_{12},\qquad
 \varepsilon_y=\mathcal S_{34},\qquad
 \varepsilon_\zeta=\mathcal S_{56}.
 \end{equation}
-Since $\lambda_{2k-1}\lambda_{2k}=\e^{-2\alpha^{\mathrm{rad}}_k}$,
-Eq.~\eqref{eq:rad_full} gives the mean action at the start of the ring,
+For mode $k=1,2,3$, corresponding to $x,y,\zeta$, respectively, we have
 \begin{equation}
 \boxed{\varepsilon_k=
  \frac{\Delta\mathcal S_{2k-1,2k}}{\e^{2\alpha^{\mathrm{rad}}_k}-1}.}
