@@ -6374,6 +6374,7 @@ $\Sigma_\infty^0=\mean{z_{\rm c}z_{\rm c}^T}$.
 We express $z_{\rm c}$ in the eigenvector basis by writing
 \begin{equation}
 z_{\rm c}=Bw,\qquad w=B^{-1}z_{\rm c}.
+\label{eq:rad_coordinates}
 \end{equation}
 The coordinates $w$ are in general complex. We define the matrix of
 second moments in this basis by $\mathcal S_{ij}=\mean{w_i w_j}$.
@@ -6470,6 +6471,7 @@ Eq.~\eqref{eq:symplectic_matrix}. This assumes a nonzero symplectic
 product for each pair. We write $B$ as
 \begin{equation}
 B=W_{\rm d}\diag(C_2,C_2,C_2),
+\label{eq:rad_factorization}
 \end{equation}
 where
 \begin{equation}
@@ -6479,11 +6481,20 @@ C_2=\frac{1}{\sqrt{2}}\begin{pmatrix}1&1\\ \ii&-\ii\end{pmatrix}.
 The subscript $\rm d$ indicates that the eigenvectors are those of the
 damped map. In general $W_{\rm d}$ is not symplectic.
 
-For the first mode, denoting the first two components of
-$W_{\rm d}^{-1}z_{\rm c}$ by $\hat x,\hat p_x$, we obtain
+Recall from Eq.~\eqref{eq:rad_coordinates} that $w=B^{-1}z_{\rm c}$.
+Using Eq.~\eqref{eq:rad_factorization}, we obtain
+\[
+w=\diag(C_2^{-1},C_2^{-1},C_2^{-1})W_{\rm d}^{-1}z_{\rm c}.
+\]
+Let $\hat x$ and $\hat p_x$ be the first two components of
+$W_{\rm d}^{-1}z_{\rm c}$. The first two components of $w$ are
 \begin{equation}
-w_1=\frac{\hat x-\ii\hat p_x}{\sqrt{2}},\qquad
-w_2=\frac{\hat x+\ii\hat p_x}{\sqrt{2}} .
+\begin{pmatrix}w_1\\w_2\end{pmatrix}
+=C_2^{-1}\begin{pmatrix}\hat x\\\hat p_x\end{pmatrix}
+=\frac{1}{\sqrt{2}}\begin{pmatrix}
+\hat x-\ii\hat p_x\\
+\hat x+\ii\hat p_x
+\end{pmatrix}.
 \end{equation}
 Their product is $w_1w_2=(\hat x^2+\hat p_x^2)/2=J_x$. Averaging and
 repeating the calculation for the other two modes gives
