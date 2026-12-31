@@ -191,10 +191,10 @@ of the :doc:`Physics Guide <physicsguide>`.
 BFieldExpansion
 ---------------
 
-.. py:class:: xtrack.BFieldExpansion(length, ksc=None, knc=None, ksolc=None, num_phi='auto', h=0, s_start=0, knl=None, ksl=None, kscale=1.0, k0=0.0, k1=0.0, k2=0.0, k3=0.0, k0s=0.0, k1s=0.0, k2s=0.0, k3s=0.0, integrator='rk4', num_integration_steps=10, pkin_const=False, **kwargs)
+.. py:class:: xtrack.BFieldExpansion(length, ksc=None, knc=None, ksolc=None, num_phi='auto', h=0, s_start=0, knl=None, ksl=None, scale_polynomial=1.0, k0=0.0, k1=0.0, k2=0.0, k3=0.0, k0s=0.0, k1s=0.0, k2s=0.0, k3s=0.0, integrator='rk4', num_integration_steps=10, pkin_const=False, **kwargs)
 
     Thick magnetic-field expansion in a straight or curved reference frame,
-    tracked with classical fourth-order Runge--Kutta.
+    tracked with RK4 or, in straight geometry, spatial Boris integration.
 
     :param float length: Path length along the reference trajectory, in metres.
     :param ksc: Skew coefficient matrix or list of rows. Entry ``[i, j]``
@@ -222,10 +222,9 @@ BFieldExpansion
         in ascending powers of ``s``. Its length is independent of ``knc`` and
         ``ksc``. Every coefficient is retained; no trailing zero is needed for
         the scalar-potential integral. The suffix ``c`` denotes coefficients.
-    :param float kscale: Common multiplier for all field components,
-        potentials, derivatives, and integrated strengths. Defaults to 1.
-        Includes scalar, polynomial, and integrated hard-edge inputs while
-        leaving those inputs and the reference geometry unchanged.
+    :param float scale_polynomial: Multiplier for the polynomial profiles
+        ``knc``, ``ksc`` and ``ksolc`` only. Defaults to 1. Uniform scalar
+        strengths and integrated ``knl`` and ``ksl`` remain unchanged.
     :param num_phi: Nonnegative integer vertical truncation order, or ``'auto'``
         (default). The automatic order uses the coefficient shapes and
         longitudinal degree to retain the complete straight-field polynomial
@@ -235,10 +234,10 @@ BFieldExpansion
         two orders to retain all terms through first order in ``h``. Higher-order
         curvature terms require convergence checks with larger explicit orders.
     :param float h: Reference curvature in inverse metres. Zero selects
-        straight geometry; curved geometry requires ``h > 1e-4``. The
+        straight geometry; curved geometry requires ``abs(h) > 1e-4``. The
         geometry mode is fixed at construction. Default is zero.
-    :param str integrator: Integration scheme. Only ``'rk4'`` is supported
-        (the default).
+    :param str integrator: Fourth-order ``'rk4'`` (default) or second-order
+        ``'boris'`` (requires ``h=0``).
     :param int num_integration_steps: Positive number of integration steps.
         Default is 10.
     :param float s_start: Polynomial coordinate at the entrance, in metres.
@@ -260,7 +259,7 @@ BFieldExpansion
     Array shapes remain fixed after construction. Updates to entries or slices
     rebuild the expansion. ``knl`` and ``ksl`` also accept whole-array assignment
     with the same shape; ``knc``, ``ksc``, and ``ksolc`` cannot be reassigned.
-    Scalar strength and ``kscale`` updates also rebuild the shared field cache.
+    Scalar strength and ``scale_polynomial`` updates also rebuild the shared field cache.
     Supply the desired array shape at construction when coefficients will be
     set later; explicit zeros retain their storage. Scalar strengths remain
     writable even when all arrays were omitted. The old coefficient name
@@ -273,7 +272,7 @@ BFieldExpansion
     the derivative giving ``By``. Evaluation skips unused orders and degrees,
     with the populated bounds recomputed on coefficient or strength updates.
 
-    ``get_total_knl_ksl()`` returns the scaled sum of profile integrals, scalar
+    ``get_total_knl_ksl()`` adds the scaled profile integrals, scalar
     strengths times length, and the ``knl``/``ksl`` inputs. Line and Twiss
     strength columns use these totals. ``ksoll`` is a read-only one-entry
     array containing the scaled integrated longitudinal profile. In line and
@@ -294,16 +293,18 @@ BFieldExpansion
     ``get_field(x, y, s_local)`` uses the distance from the element entrance
     and evaluates the polynomial at ``s_start + s_local``. The same local
     coordinate convention applies to thick slices. Field evaluation includes
-    ``kscale`` and uses the local element frame, independently of misalignments.
+    ``scale_polynomial`` and uses the local element frame, independently of misalignments.
     At the singular curved axis ``1 + h*x = 0``, ``get_field`` raises
-    ``ValueError``. Tracking marks the particle lost with state ``-43`` before
-    committing any coordinate changes for the element or slice.
+    ``ValueError``. Tracking marks the particle lost with state ``-43``.
+    Boris uses state ``-44`` when a step has no positive longitudinal momentum.
 
     Tracking supports the standard Xtrack shifts and rotations, inherited by
     thick slices. See :ref:`misalignment_label` for their definitions.
 
-    This element and its thick slices do not radiate, even when radiation
-    is enabled for the line. Spin tracking is unsupported.
+    Both integrators support spin and synchrotron radiation for the element
+    and its thick slices.
+
+.. automethod:: xtrack.BFieldExpansion.from_splines
 
 .. automethod:: xtrack.BFieldExpansion.get_field
 

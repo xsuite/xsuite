@@ -1,12 +1,13 @@
-\section{BFieldExpansion: RK4 tracking}
+\section{BFieldExpansion: RK4 and Boris tracking}
 \label{sec:bfield-expansion}
 \label{chapter:bfield-expansion}
 
 The \texttt{BFieldExpansion} element implements the field and vector-potential
 construction in Secs.~\ref{sec:magnetic-field-reconstruction}
 and \ref{sec:magnetic-vector-potential}, with polynomial longitudinal
-profiles. It advances canonical coordinates using classical RK4, which is
-not an exactly symplectic integrator.
+profiles. The default integrator is classical RK4. In straight geometry,
+\texttt{integrator='boris'} selects the spatial Boris method described
+in Sec.~\ref{sec:spatial-boris}.
 
 \subsection{Polynomial profiles and additional strengths}
 
@@ -46,20 +47,21 @@ The additional degree is reserved internally, so users do not pad the
 longitudinal profile or the transverse matrices for this integral.
 In particular, a constant longitudinal field needs only
 \texttt{ksolc=[ks]}. The read-only array \texttt{ksoll} contains its
-longitudinal integral over the element interval, including \texttt{kscale}.
+longitudinal integral over the element interval, including \texttt{scale\_polynomial}.
 
 Uniform scalar strengths and integrated strengths are incorporated before
 constructing the potential. For example,
 \begin{equation}
- N_n(s)=\texttt{kscale}\left[
- \sum_j\texttt{knc}_{nj}s^j+k_n+\frac{\texttt{knl}_n}{L}\right],
+ N_n(s)=k_n+\frac{\texttt{knl}_n}{L}
+ +\texttt{scale\_polynomial}\sum_j\texttt{knc}_{nj}s^j,
  \label{bfe:total-profile}
 \end{equation}
 with the analogous expression for the skew profile. The independent
 \(k_n\) and skew scalar strengths exist through octupole order; missing
-entries contribute zero. The factor \texttt{kscale} also multiplies
-\(K_s\), all reconstructed fields, and both potentials. Nonzero integrated
-strengths require \(L\ne0\).
+entries contribute zero. The same factor multiplies the longitudinal
+profile \(K_s\). Setting \texttt{scale\_polynomial} to zero leaves the
+uniform and integrated strengths active. Nonzero integrated strengths
+require \(L\ne0\).
 
 \subsection{Expansion order and convergence}
 
@@ -141,7 +143,7 @@ not be constant along the trajectory.
 
 \subsection{Numerical integration}
 
-Both geometries use classical RK4~\cite{HairerNorsettWanner1993}. For
+Both geometries support classical RK4~\cite{HairerNorsettWanner1993}. For
 \(\dee \bm z/\dee s=f(s,\bm z)\), a step of length
 \(\Delta s=L/\texttt{num\_integration\_steps}\) is
 \begin{align}
@@ -166,19 +168,32 @@ at every stage. This alone does not imply symplecticity. Backtracking reverses
 \(\Delta s\) and the integration interval, but RK4 is not exactly reversible
 at finite step size.
 
+\paragraph{Spatial Boris integration.}
+For \(h=0\), the second-order Boris method advances the kinetic momenta
+\(\pi_x,\pi_y\). After a half drift, evaluate \(\bm b\) at the midpoint
+and hold it fixed for the two half kicks and the rotation of
+Sec.~\ref{sec:spatial-boris}. In the normalization used here, each half
+kick adds \(\chi\Delta s(-b_y,b_x)/2\) to \((\pi_x,\pi_y)\).
+Between the kicks the transverse momentum rotates about the longitudinal
+axis by \(-2\arctan[\chi b_s\Delta s/(2\pi_s)]\), with \(\pi_s\)
+evaluated after the first half kick. A second half drift completes the step.
+In the absence of radiation, reversing \(\Delta s\) reverses this sequence.
+
 \subsection{Canonical and kinetic momenta at boundaries}
 
 The flag \texttt{pkin\_const} selects how transverse momenta are transferred
 between vector-potential conventions at the entrance and exit. It does not
-change RK4 or its order of accuracy. Let
+change the selected integrator. Let
 \(\alpha_{x,y}=\chi a_{x,y}\); the particle attributes \texttt{ax} and
 \texttt{ay} store these species-scaled quantities. Then
 \(\pi_{x,y}=p_{x,y}-\alpha_{x,y}\), as exposed by
 \texttt{kin\_px} and \texttt{kin\_py}.
 
 With \texttt{pkin\_const=False}, the default, the entrance canonical
-momenta are used without conversion. At the exit, the element leaves the
-momenta in its gauge and stores the exit \(\alpha_x,\alpha_y\).
+momenta are preserved at the boundary. Boris converts them to kinetic
+momenta using the entrance vector potential for the internal step.
+At the exit, the element leaves the momenta in its gauge and stores
+the exit \(\alpha_x,\alpha_y\).
 Consequently, keeping \(p_x,p_y\) fixed while changing the transverse
 vector potential at a join changes the kinetic momenta. To initialize a
 particle with prescribed kinetic momenta inside a nonzero field, use
@@ -315,7 +330,7 @@ Retaining these two terms gives
 \(\bm S_{n+1}\simeq\exp([\bm\Theta]_\times)\bm S_n\), with
 \(\bm\Theta=\bm\Theta_1+\bm\Theta_2\).
 
-\paragraph{Fourth-order approximation.}
+\paragraph{Fourth-order approximation for RK4.}
 We approximate both integrals using the four stages of the orbital
 RK4 step. At each stage \(i\), we evaluate the precession rate
 \(\bm W_i\) from Eq.~\eqref{bfe:spin-rate} at the same position and
@@ -379,11 +394,17 @@ Combining the two terms gives the rotation vector used in each step,
  \label{bfe:magnus}
 \end{equation}
 
+\paragraph{Spin rotation for Boris.}
+Boris reuses the midpoint field from the orbital step. The average of
+the incoming and outgoing transverse kinetic momenta gives the direction
+used in the Thomas--BMT equation. The spin rotates once over the total
+path length of the two half drifts. This gives a second-order spin update.
+
 \subsection{Synchrotron radiation}
 \label{sec:bfe-radiation}
 
 For each forward step with radiation enabled, the element first advances
-the orbit and spin in the magnetic field. Let \(\bm z_{n+1}^{-}\) be the
+the orbit and spin in the magnetic field. For RK4, let \(\bm z_{n+1}^{-}\) be the
 canonical state at the end of this step before radiation. The field and
 particle direction for the radiation calculation are evaluated at
 \begin{equation}
@@ -401,9 +422,11 @@ Here \(B\rho\) is the signed reference rigidity. The field projection
 and path length use Eq.~\eqref{bfe:path-length} with \(w=1+hx_m\) and
 \(D=1+\delta_m\) evaluated at the midpoint.
 
-The momentum kick acts at the step exit, with position held fixed.
-For \(j=x,y\), the conversion to kinetic momentum and back uses the
-vector potential at that exit,
+For Boris, the radiation calculation reuses the field, direction and
+path length used for the spin rotation. In both schemes the kick acts
+on kinetic momentum at the step exit with position held fixed. Boris
+already evolves kinetic momenta. For \(j=x,y\), RK4 uses the vector
+potential at the step exit to convert to kinetic momentum and back,
 \begin{equation}
  \pi_j^- = p_j^- - \chi a_j^{\rm exit}, \qquad
  p_j^+ = \pi_j^+ + \chi a_j^{\rm exit}.

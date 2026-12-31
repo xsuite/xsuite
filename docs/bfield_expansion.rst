@@ -23,13 +23,13 @@ of the :doc:`Physics Guide <physicsguide>`.
 Specifying the field
 --------------------
 
-All input fields are normalized by the signed reference magnetic rigidity
+Polynomial coefficients are normalized by the signed reference magnetic rigidity
 :math:`B\rho`, available as ``particles.rigidity0`` in T m. The coefficients
 therefore describe :math:`\mathbf{B}/(B\rho)`, rather than a field in tesla.
 
 The arrays ``knc`` and ``ksc`` specify transverse derivatives on the reference
 axis. With the additional scalar and integrated strengths set to zero and
-``kscale=1``, their convention at :math:`y=0` is
+``scale_polynomial=1``, their convention at :math:`y=0` is
 
 .. math::
 
@@ -140,26 +140,28 @@ For normal order :math:`i`, the combined local strength is
 
 .. math::
 
-   K_i(s) = \mathrm{kscale}\left(
-       k_i + \sum_j \mathrm{knc}_{ij}s^j
-       + \frac{\mathrm{knl}_i}{L}\right).
+   K_i(s) = k_i + \frac{\mathrm{knl}_i}{L}
+            + \mathrm{scale\_polynomial} \sum_j \mathrm{knc}_{ij}s^j.
 
 The skew convention is analogous. Missing array entries and scalar orders
-above octupole contribute zero. ``kscale`` defaults to 1 and multiplies all
-field components, including the longitudinal field, reconstructed potentials,
-derivatives, and integrated strengths. It leaves the input strengths and
-reference geometry unchanged: zero switches off the field, and a negative
-value reverses it.
+above octupole contribute zero. ``scale_polynomial`` defaults to 1 and
+multiplies only ``knc``, ``ksc`` and ``ksolc``. Setting it to zero switches
+off the fitted profiles while keeping the uniform and integrated correctors
+active. The stored input coefficients remain unchanged.
+
+When migrating an element that used ``kscale``, assign its value to
+``scale_polynomial`` and apply the same factor separately to any uniform
+and integrated inputs that were previously scaled.
 
 .. code-block:: python
 
    combined = xt.BFieldExpansion(
        length=0.8, knc=[[0.05, 0.02], [0.40, 0.0]],
-       k1=0.10, knl=[0.004, 0.008], kscale=0.5,
+       k1=0.10, knl=[0.004, 0.008], scale_polynomial=0.5,
        num_integration_steps=40,
    )  # Omitted skew and longitudinal profiles are empty and contribute zero.
    normal, skew = combined.get_total_knl_ksl()
-   print(normal[1])  # 0.5 * ((0.40 + 0.10) * 0.8 + 0.008) = 0.204 1/m
+   print(normal[1])  # (0.5 * 0.40 + 0.10) * 0.8 + 0.008 = 0.248 1/m
 
 Longitudinal coordinate and geometry
 ------------------------------------
@@ -203,8 +205,6 @@ is evaluated at ``s = s_start + s_local``, as in tracking, without clipping
 to the tracked interval. In curved geometry, the coordinate axis
 ``1 + h*x = 0`` is singular: ``get_field`` raises ``ValueError`` there.
 Tracking marks a particle that reaches this axis as lost with state ``-43``.
-With radiation disabled, the particle retains its coordinates from the
-entrance of the element or slice.
 
 The result is a structured NumPy array with the broadcast input shape
 (including a zero-dimensional array for scalar inputs). Its fields are
@@ -212,7 +212,7 @@ The result is a structured NumPy array with the broadcast input shape
 ``dAx_dy``, ``dAx_ds``, ``dAs_dx``, ``dAs_dy``, and ``dAs_ds``. Magnetic
 fields are normalized by :math:`B\rho`; the scalar and vector potentials
 use the same rigidity normalization, and ``Ay`` is zero in the chosen gauge.
-All returned quantities include ``kscale``. Coordinates and field components
+The polynomial contributions include ``scale_polynomial``. Coordinates and field components
 refer to the element's local frame; shifts and rotations do not change the
 result of ``get_field`` at the same local coordinates.
 The result is returned on the CPU even when the element uses a GPU context.
@@ -232,15 +232,24 @@ The result is returned on the CPU even when the element uses a GPU context.
 Integration and boundary momenta
 --------------------------------
 
-Both geometry modes integrate Hamilton's equations with classical
-fourth-order Runge--Kutta (RK4). ``integrator='rk4'`` is the default and the
-only supported scheme; ``get_available_integrators()`` returns ``['rk4']``.
+Both geometry modes support ``integrator='rk4'`` (default). RK4 advances
+canonical coordinates using four field evaluations per orbital step.
+In straight geometry (``h=0``), ``integrator='boris'`` advances kinetic
+momenta using a single midpoint field evaluation per step. You can switch
+between them by setting ``element.integrator``. Thick slices inherit the
+parent's integrator.
+
 ``num_integration_steps`` is a positive integer, defaults to 10, and sets the
-read-only step size ``ds = length / num_integration_steps``. Changing the
-length or step count changes ``ds``. For a fixed, sufficiently smooth field
-model without radiation, the global integration error is expected to decrease as
-``num_integration_steps**-4`` until other errors dominate. RK4 is not an
-exactly symplectic integrator.
+read-only step size ``ds = length / num_integration_steps``. For a smooth
+field without radiation, doubling the step count reduces the leading global
+error by a factor of 16 for RK4 and 4 for Boris. Boris is reversible in
+this case. Neither method is generally symplectic.
+
+If the squared longitudinal momentum becomes zero or negative during a
+Boris step, tracking marks the particle as lost with state ``-44``. For this
+loss and for a singular curved coordinate system (``-43``), the particle
+retains its coordinates at the start of the failed step, including the
+distance travelled in all completed steps.
 
 ``pkin_const`` controls the handling of the vector potential at element
 boundaries; it does not change the integration method:
@@ -252,9 +261,8 @@ boundaries; it does not change the integration method:
   change the kinetic momentum. This is the canonical boundary convention,
   but the finite-step RK4 map is still not exactly symplectic.
 * ``pkin_const=True`` preserves kinetic momentum when changing the vector
-  potential at entrance and exit. It converts to the element's canonical
-  momenta internally and returns to zero transverse vector potential at
-  exit. Consequently, the outgoing ``px`` and ``py`` are kinetic momenta.
+  potential at entrance and exit. It returns to zero transverse vector
+  potential at exit. Consequently, the outgoing ``px`` and ``py`` are kinetic momenta.
 
 Use ``particles.kin_px`` and ``particles.kin_py`` when comparing physical
 trajectories between these modes. To start the default mode from prescribed
@@ -284,6 +292,38 @@ and ``num_phi`` separately from ``num_integration_steps``. Increasing the
 step count cannot recover high-order fringe terms omitted by a low-degree
 polynomial fit.
 
+Converting physical spline profiles
+-----------------------------------
+
+Use :meth:`~xtrack.BFieldExpansion.from_splines` for a straight interval
+specified by :class:`xtrack.Spline4` values. Supply the signed reference
+rigidity in T m. Each spline fixes the two endpoint values, the two
+longitudinal derivatives and the mean. The constructor converts these data
+to powers of the local coordinate in metres with ``s_start=0``.
+It defaults to ``pkin_const=True`` to match :class:`xtrack.SplineBoris`.
+
+.. code-block:: python
+
+   import xtrack as xt
+
+   ref = xt.Particles('electron', p0c=5e9)
+   solenoid = xt.BFieldExpansion.from_splines(
+       length=0.4, rigidity0=ref.rigidity0[0],
+       bs=xt.Spline4(val_start=0., der_start=0., val_end=1.,
+                     der_end=0., mean=0.5),
+       integrator='boris', num_integration_steps=40,
+   )
+   solenoid.integrator = 'rk4'  # Reuse the same field and boundaries.
+
+The transverse spline inputs ``bx`` and ``by`` map to ``ksc`` and ``knc``
+in order of increasing transverse derivative. ``bs`` maps to ``ksolc``.
+For a piecewise fit, construct one element per interval. Use
+``num_integration_steps`` for the old ``n_steps`` and ``scale_polynomial``
+for ``scale_b``. The conversion fixes the normalized coefficients at the
+supplied rigidity. To maintain a fixed physical field during a momentum
+ramp, multiply the initial profile scale by
+:math:`(B\rho)_{\mathrm{initial}}/(B\rho)_{\mathrm{current}}`.
+
 Spin tracking and synchrotron radiation
 ---------------------------------------
 
@@ -306,10 +346,11 @@ moment used in the Thomas–BMT equation.
    print(p.spin_x[0], p.spin_y[0], p.spin_z[0])
    print('Energy lost in eV', -p.ptau[0] * p.p0c[0])
 
-Each step uses the four orbital RK4 field evaluations to compute one
-fourth-order Magnus rotation in the local frame. The rotation preserves
-the initial spin magnitude to roundoff. Check the spin direction and
-energy loss separately by increasing ``num_integration_steps``.
+RK4 uses the four orbital field evaluations to compute one fourth-order
+Magnus rotation per step. Boris uses the midpoint field and the average
+of the initial and final transverse kinetic momenta for a second-order
+spin rotation. Both preserve the initial spin magnitude to roundoff.
+Check the spin direction and energy loss separately by increasing ``num_integration_steps``.
 
 For each forward step, the element estimates the transverse field and
 path length at the midpoint and applies a radiation kick at the step exit.
@@ -340,7 +381,7 @@ rebuild the cached expansion and integrated strengths automatically:
 Direct reassignment such as ``magnet.knc = coefficients`` is prohibited.
 ``knl`` and ``ksl`` also support in-place updates, and accept whole-array
 assignment when the shape is unchanged. Updating a scalar strength or
-``kscale`` rebuilds the shared expansion from the unscaled inputs.
+``scale_polynomial`` rebuilds the shared expansion from the unscaled inputs.
 Construct a new element to change the coefficient shapes or ``num_phi``.
 The read-only ``order`` is ``max(knc.shape[0], ksc.shape[0]) - 1`` and reports
 the allocated polynomial multipole order, regardless of which coefficients
@@ -355,14 +396,13 @@ The coefficient argument and attribute are named ``ksolc``, replacing
 references, and the coefficient key in saved element dictionaries to the
 new name. The integrated quantity keeps its name ``ksoll``.
 
-``get_total_knl_ksl()`` sums the profile integrals over
+``get_total_knl_ksl()`` sums the scaled profile integrals over
 ``[s_start, s_start + length]``, the scalar strengths times ``length``, and
-the additional ``knl``/``ksl`` inputs, then multiplies the sum by ``kscale``.
-The result is a pair of detached
-NumPy arrays padded to the same length, with at least four entries.
+the additional ``knl``/``ksl`` inputs.
+The result is a pair of detached NumPy arrays padded to the same length, with at least four entries.
 ``line.get_table(attr=True)`` and Twiss strength columns report these totals.
 The read-only one-entry array ``ksoll`` contains the integral of ``ksolc``
-over the same interval, including ``kscale``. These computed quantities
+over the same interval, including ``scale_polynomial``. These computed quantities
 reflect changes to the strengths, scale, polynomial origin, and length.
 In line and Twiss tables, the ``ksoll`` column also includes ``ks * length``
 for ``Solenoid`` and ``UniformSolenoid``, and
@@ -379,7 +419,7 @@ matrices containing numbers and deferred expressions through ``new`` and ``set``
    env['field_scale'] = 0.8
    env.new('q', 'BFieldExpansion', length=0.3, num_phi='auto',
            num_integration_steps=40, integrator='rk4',
-           k1='0.1*k1', kscale='field_scale', knl=[0.0, 0.01],
+           k1='0.1*k1', scale_polynomial='field_scale', knl=[0.0, 0.01],
            knc=[[0.0], ['k1']])
    env['k1'] = 0.45
    env.set('q', knc=[[0.0], ['2*k1']])
