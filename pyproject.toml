@@ -4,7 +4,7 @@ requires = [
     'setuptools-scm[toml]>=8',
     "xtrack==0.122.0",
     "xfields==0.28.2",
-    "xcoll==0.13.3",
+    "xcoll==0.13.4",
     "xobjects==0.8.0",
     "xdeps==0.11.2",
     "xpart==0.23.26",
@@ -28,7 +28,7 @@ license-files = ["LICENSE"]
 dependencies = [
     "xtrack==0.122.0",
     "xfields==0.28.2",
-    "xcoll==0.13.3",
+    "xcoll==0.13.4",
     "xobjects==0.8.0",
     "xdeps==0.11.2",
     "xpart==0.23.26",
